@@ -154,14 +154,14 @@ const BUILDERS = {
     }
     const blooms = 5;
     for (let i = 0; i < blooms; i++) {
-      const yaw = i * 1.3 + c.v, d = 0.1 + 0.03 * (i % 2), y = 0.1 + 0.02 * (i % 3), pos = V(Math.cos(yaw) * d, y, Math.sin(yaw) * d);
+      const yaw = i * 1.3 + c.v, d = 0.13 + 0.04 * (i % 2), y = 0.15 + 0.03 * (i % 3), pos = V(Math.cos(yaw) * d, y, Math.sin(yaw) * d);
       b.tube([V(Math.cos(yaw) * 0.02, 0.03, Math.sin(yaw) * 0.02), pos], 0.004, 0.003, c.c(0x6a9a3a), c.c(0x6a9a3a), 3);
-      if (c.openT > 0 && c.petalFade > 0 && i < 3) {
-        for (let k = 0; k < 5; k++) b.petal(pos, k * TAU / 5, 0.6 - 0.4 * c.openT, 0.035 * c.openT * c.petalFade + 0.004, 0.013, 0.2, col(0xfdfcf4), col(0xffffff));
-        b.ball(pos.clone().add(V(0, 0.005, 0)), 0.011, 0.01, 0.011, col(0xf5c42a), col(0xd8a21a), { w: 5, h: 3 });
+      if (c.openT > 0 && c.petalFade > 0 && i < 4) {
+        for (let k = 0; k < 5; k++) b.petal(pos, k * TAU / 5, 0.6 - 0.4 * c.openT, 0.062 * c.openT * c.petalFade + 0.006, 0.026, 0.2, col(0xfdfcf4), col(0xffffff));
+        b.ball(pos.clone().add(V(0, 0.005, 0)), 0.02, 0.016, 0.02, col(0xf5c42a), col(0xd8a21a), { w: 5, h: 3 });
       }
       if (c.fruitT > 0 && i >= 2) {
-        const r = 0.026 + 0.055 * c.fruitT, ripe = ramp(c.p, 0.8, 1);
+        const r = 0.04 + 0.075 * c.fruitT, ripe = ramp(c.p, 0.8, 1);
         const fc = col(0xcfe0a0).lerp(col(0xe0242f), ripe);
         b.ball(pos.clone().add(V(0, -r * 0.7, 0)), r * 0.85, r * 1.1, r * 0.85, tint(fc, c.wilt), tint(fc.clone().multiplyScalar(0.7), c.wilt), { w: 7, h: 5, bump: 0.05 });
         b.ball(pos.clone().add(V(0, r * 0.1, 0)), r * 0.7, 0.008, r * 0.7, col(0x3a8a3a), col(0x5aaa4a), { w: 5, h: 2 });

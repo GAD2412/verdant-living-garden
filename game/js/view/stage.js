@@ -14,10 +14,10 @@ export function buildStage(canvas) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
+  renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.22;
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-10, 10, 10, -10, 1, 400);
-  const hemi = new THREE.HemisphereLight(0xdfeaf5, 0x8a7a55, 0.7); scene.add(hemi);
+  const hemi = new THREE.HemisphereLight(0xdfeaf5, 0x8a7a55, 0.95); scene.add(hemi);
   const sun = new THREE.DirectionalLight(0xfff1d0, 2.6);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.04;
   const sc = sun.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 22; sc.bottom = -22; sc.near = 1; sc.far = 120;

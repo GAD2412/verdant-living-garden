@@ -9,7 +9,7 @@ import { SPECIES, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
 
 const SCENES = {
-  garden: { day: 30, zoom: 2.6, crop: 'dense', shift: [-1.6, 0.9], tool: 'water', act: 'water' },
+  garden: { day: 30, zoom: 3.2, crop: 'dense', shift: [-1.6, 0.9], tool: 'water', act: 'water' },
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
   diary: { day: 33, zoom: 2.4, crop: 'dense', tool: 'hand', sheet: 'diary', bed: ['tomato', 'pumpkin', 'strawberry', 'sunflower'] },
   planner: { day: 20, zoom: 2.4, crop: 'dense', tool: 'hand', overlay: true, gate: 'c' },
@@ -63,7 +63,7 @@ export function installShots(G, { derive, sheets, hud, control }) {
     setTimeout(() => control.order(+target, scene.act), 800);
     const t = setInterval(() => {
       const d = G.gardener.userData;
-      if (d.clip === scene.act && d.clipT > 0.55) { clearInterval(t); G.frozen = true; window.__shotReady = true; }
+      if (d.clip === scene.act && d.clipT > 0.55 && document.querySelector('.floaty')) { clearInterval(t); setTimeout(() => { G.frozen = true; window.__shotReady = true; }, 250); } // wait until the real result label is up
     }, 30);
   } else setTimeout(() => { window.__shotReady = true; }, 2500); // let camera, wind and water settle
 }

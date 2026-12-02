@@ -155,5 +155,14 @@ export function createHud(G) {
     d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy * 0.5 - 70}px)) scale(1.15)`, opacity: 1, offset: 0.45 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.45)`, opacity: 0.9 }], { duration: 750, easing: 'ease-in-out' }).onfinish = () => { d.remove(); els.basket.classList.add('pulse'); setTimeout(() => els.basket.classList.remove('pulse'), 300); G.changed(); };
   }
 
-  return { render, tip, toast, banner, fly, els };
+  // A short bold label that rises from a spot in the garden ("+25% water"): the real result of an action, drawn where it happened.
+  function floatText(at, text, kind = '') {
+    v.copy(at).project(G.stage.camera);
+    const r = G.stage.renderer.domElement.getBoundingClientRect();
+    const d = document.createElement('div'); d.className = 'floaty ' + kind; d.textContent = text;
+    d.style.left = r.left + (v.x * 0.5 + 0.5) * r.width + 'px'; d.style.top = r.top + (-v.y * 0.5 + 0.5) * r.height + 'px';
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3200);
+  }
+
+  return { render, tip, toast, banner, fly, floatText, els };
 }

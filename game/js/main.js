@@ -55,7 +55,7 @@ function derive() {
 G.changed = () => { G.dirty = true; };
 G.ui = {
   toast: (t, k) => hud.toast(t, k), tip: () => hud.tip(), refresh: () => { hud.render(); },
-  fly: (at, id) => hud.fly(at, id),
+  fly: (at, id) => hud.fly(at, id), floatText: (at, text, kind) => hud.floatText(at, text, kind),
   openSheet: (name, arg) => sheets.open(name, arg), closeSheet: () => sheets.close(), sheetOpen: () => sheets.isOpen(),
   toggleOverlay() { G.overlay = !G.overlay; G.plants.overlay = G.overlay; hud.render(); },
   cycleSeed(dir) {

@@ -154,14 +154,14 @@ export function createController(G) {
       audio.gate(); G.ui.toast(`Gate ${id}: ${s.gates[id] === 1 ? 'open' : s.gates[id] === 0.5 ? 'half open' : 'closed'}`, 'info');
       void r; G.changed(); return;
     }
-    const tool = task.tool, r = DO[tool](s, i, G);
+    const tool = task.tool, before = s.tiles[i]?.m ?? 0, r = DO[tool](s, i, G);
     if (!r.ok) { audio.deny(); say(r.reason ?? 'That does not work here', 'warn'); return; }
     const at = targetPos(i, new THREE.Vector3());
     G.plants.flash.set(i, 1);
     switch (tool) {
       case 'prepare': audio.dig(); G.parts.dirt(at, 10); break;
       case 'plant': audio.plant(); G.parts.dirt(at, 5); G.parts.sparkle(at, 4); break;
-      case 'water': audio.splash(); G.parts.splash(at, 7); break;
+      case 'water': audio.splash(); G.parts.splash(at, 7); G.ui.floatText(at.clone().setY(at.y + 0.6), `+${Math.round((s.tiles[i].m - before) * 100)}% water`, 'water'); break;
       case 'compost': audio.dig(); G.parts.dirt(at, 8); break;
       case 'weed': case 'pest': audio.snip(); G.parts.dirt(at, 5); break;
       case 'mulch': audio.dig(); break;

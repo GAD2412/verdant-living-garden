@@ -160,3 +160,7 @@ table.t { width: 100%; border-collapse: collapse; } table.t td, table.t th { pad
 #tip .rows li { flex-wrap: wrap; } #tip .rows em { flex-basis: 100%; }
 #legend[hidden] { display: none; }
 .rows li.adv { display: block; margin-bottom: 6px; }
+
+.floaty { position: fixed; z-index: 20; transform: translate(-50%, -50%); pointer-events: none; font: 800 30px/1 'Fraunces', Georgia, serif; letter-spacing: .02em; color: #fff; -webkit-text-stroke: 7px #1d5f8a; paint-order: stroke fill; text-shadow: 0 3px 0 #1d5f8a; animation: floaty 3.2s ease-out forwards; }
+.floaty.water { color: #d6f4ff; }
+@keyframes floaty { 0% { opacity: 0; margin-top: 10px; } 8% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; margin-top: -44px; } }
