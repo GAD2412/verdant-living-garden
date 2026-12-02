@@ -28,7 +28,7 @@ function densest(s, southOpen = false) {
   // a low crop (strawberry, lettuce...) with open path on its far side: the gardener stands there facing the camera, visible over it
   const LOW = new Set(['strawberry', 'lettuce', 'carrot', 'radish', 'cabbage', 'tulip', 'fern']);
   const clear = (x, y) => [-1, 0, 1].every((dx) => [0, 1].every((dy) => { const p = s.plants[idx(x + dx, y + dy)]; return !p || LOW.has(p.sp); })); // nothing tall between the camera and the gardener
-  const cand = southOpen ? all.filter(([i, x, y]) => walkable(idx(x + 1, y)) && !s.plants[idx(x + 1, y)] && inReach(idx(x + 1, y), idx(x, y))) : all; // the gardener stands beside the bed on an empty tile, in three-quarter view
+  const cand = southOpen ? all.filter(([i, x, y]) => x >= 4 && x <= 24 && y >= 7 && y <= 19 && walkable(idx(x + 1, y)) && !s.plants[idx(x + 1, y)] && inReach(idx(x + 1, y), idx(x, y))) : all; // the gardener stands beside the bed on an empty tile, in three-quarter view
   const near = ([, x, y]) => at.filter(([, a, b]) => Math.abs(a - x) <= 3 && Math.abs(b - y) <= 3).map((q) => s.plants[q[0]]);
   const score = (q) => { const n = near(q); return new Set(n.filter(showy).map((p) => p.sp)).size * 4 + n.length * 0.3; };
   return cand.map((q) => [q[0], score(q)]).sort((a, b) => b[1] - a[1])[0]?.[0];

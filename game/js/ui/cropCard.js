@@ -24,7 +24,7 @@ export function cropCard({ s, i, micro, weather, tomorrow, delivered, overlay })
   if (!pl) return '';
   const sp = SPECIES[pl.sp], st = stageOf(sp, pl.p), c = conditions(s, micro, weather, i);
   const worst = Object.entries(c.fits).sort((a, b) => a[1] - b[1])[0];
-  const eta = pl.p >= 1 ? 'Ripe now' : ripeIn(s)[i] ? `Ripe in about ${ripeIn(s)[i].inDays} day${ripeIn(s)[i].inDays > 1 ? 's' : ''}` : sp.regrow != null || sp.kind === 'tree' ? 'Not ripe within 16 days' : 'Needs more than 16 days at this pace';
+  const eta = pl.p >= 1 ? 'Ripe now' : ripeIn(s)[i] ? `Ripe in about ${ripeIn(s)[i].inDays} day${ripeIn(s)[i].inDays > 1 ? 's' : ''}` : sp.regrow != null || sp.kind === 'tree' ? 'Not ripe within 16 days' : 'Ripe in over 2 weeks';
   const next = nextAction(s, i, micro);
   const order = openOrders(s).find((o) => o.item === pl.sp);
   const tm = tomorrow?.[i];

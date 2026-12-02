@@ -223,3 +223,9 @@ svg.section .lbl { font: 700 12px var(--serif); fill: #fff; paint-order: stroke;
 .sbs small { display: block; color: var(--ink-soft); font-size: 12px; margin: 6px 0 2px; } .sb { display: grid; grid-template-columns: 54px 28px 14px 28px; font-size: 14px; align-items: center; } .sb b.dry { color: var(--bad); } .sb b.wet { color: #3a6ad0; } .sb b.ideal { color: var(--good); } .sb i { font-style: normal; color: var(--ink-soft); }
 .tomorrow { margin-top: 10px; border-left: 6px solid var(--forest-2); } .tomorrow.frost { border-left-color: #3a7fc0; } .tomorrow.harvest { border-left-color: var(--gold); } .tomorrow.water { border-left-color: var(--water); } .tomorrow .adv { margin: 4px 0 0; }
 .night .card { padding: 8px 12px; } .night .kv { font-size: 14px; } .night .rows li { font-size: 14px; }
+.dcol .fits span { white-space: nowrap; font-size: 13px; }
+
+/* the weather lives in the strip header: the left column holds only orders and the crop card */
+#almanac { display: none; } #strip { left: 14px; width: 690px; } .ss-head { flex-wrap: nowrap; white-space: nowrap; font-size: 13px; gap: 8px; } .ss-head b { font-size: 19px; } .ss-head .wx { display: inline-flex; gap: 3px; align-items: center; color: var(--ink); } .ss-head .tmr { color: var(--ink-soft); }
+#objective { left: 14px; width: 690px; top: 104px; } #orders { top: 160px; } #tip { top: 290px; } #legend { left: 14px; top: 150px; width: 690px; } #section { top: 196px; }
+#objective { top: 118px; } #orders { top: 168px; } #tip { top: 298px; } #legend { top: 164px; }

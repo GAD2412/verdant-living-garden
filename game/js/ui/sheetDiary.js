@@ -45,8 +45,8 @@ export function diary(G, arg) {
   const [x, y] = xyOf(tile);
   const tabs = list.map((k, n) => `<button data-act="diaryBed|${k}" class="${k === tile ? 'on' : ''}">${(SPECIES[mainCrop(s, k)]?.name ?? 'Bed ' + (n + 1))}</button>`).join('');
   const cols = pick.map((h) => `<div class="card dcol"><h3>Day ${h.day}</h3>
-    ${h.sp ? `<img class="big" style="height:${LOW.has(h.sp) ? 190 : 250}px;width:100%;object-fit:${LOW.has(h.sp) ? 'cover' : 'contain'}" alt="${esc(SPECIES[h.sp].name)}" src="${G.portraits.portrait(h.sp, h.p, 0)}"><p><b>${stageLabel(h)}</b><br><span class="small">${Math.round(h.p * 100)}% grown</span></p>` : '<p class="muted small">Bare bed</p>'}
-    <div class="fits"><div><span>surface</span>${meter(h.m, 'water')}</div><div><span>deep</span>${meter(h.d, 'water')}</div></div>
+    ${h.sp ? `<img class="big" style="height:${LOW.has(h.sp) ? 190 : 250}px;width:100%;object-fit:${LOW.has(h.sp) ? 'cover' : 'contain'}" alt="${esc(SPECIES[h.sp].name)}" src="${G.portraits.portrait(h.sp, h.p, 0)}"><p><b>${stageLabel(h)}</b><br><span class="small">${Math.round(h.p * 100)}% grown${h.sp ? `, ideal ${Math.round(SPECIES[h.sp].moist[1] * 100)}-${Math.round(SPECIES[h.sp].moist[2] * 100)}% wet` : ''}</span></p>` : '<p class="muted small">Bare bed</p>'}
+    <div class="fits"><div><span>surface ${Math.round(h.m * 100)}%</span>${meter(h.m, 'water')}</div><div><span>deep ${Math.round(h.d * 100)}%</span>${meter(h.d, 'water')}</div>${h.sp ? `<div><span>health ${Math.round(h.h * 100)}%</span>${meter(h.h, 'good')}</div>` : ''}</div>
     <p class="small">${esc(h.label)}, ${h.temp}°C${h.rain > 0.2 ? ', rain' : ''}</p>
     <p class="small">${h.care.length ? h.care.map((c) => `<span class="tag">${CARE[c] ?? c}</span>`).join(' ') : '<span class="muted">no care</span>'}</p></div>`).join('');
   return { title: 'Garden Diary', sub: `${esc(SPECIES[crop]?.name ?? 'This bed')} in bed ${x},${y}: its life from seed to harvest, recorded night by night.`,

@@ -21,5 +21,6 @@ export function seasonStrip(s) {
     const tip = `Day ${dayInSeason(d)}: ${w.label}, ${Math.round(w.temp)}°C, night ${Math.round(w.nightMin)}°C${ahead > 1 ? ' (estimate)' : ''}${due.has(d) ? '. Due: ' + due.get(d).join('; ') : ''}`;
     return `<div class="sd ${cls}" title="${tip}"><b>${dayInSeason(d)}</b>${icon(weatherIcon(w), 26)}<span>${Math.round(w.temp)}°</span>${marks}</div>`;
   }).join('');
-  return `<div class="ss-head"><b class="season s${season}">${SEASONS[season]}</b><span>Day ${dayInSeason(day)} of ${SEASON_DAYS}</span><em>${s.status === 'won' ? 'Festival day!' : `Grand Bloom in ${Math.max(0, FESTIVAL_DAY - s.day + 1)} days`}</em></div><div class="ss-days">${cells}</div>`;
+  const w0 = weatherOf(s.seed, day), tm = forecastFor(s.seed, day, 1);
+  return `<div class="ss-head"><b class="season s${season}">${SEASONS[season]}</b><span>Day ${dayInSeason(day)}/${SEASON_DAYS}</span><span class="wx">${icon(weatherIcon(w0), 18)} ${w0.label} ${Math.round(w0.temp)}°C, night ${Math.round(w0.nightMin)}°</span><span class="wx tmr">Tomorrow ${tm.label.toLowerCase()} ${Math.round(tm.temp)}°C</span><em>${s.status === 'won' ? 'Festival day!' : `Grand Bloom in ${Math.max(0, FESTIVAL_DAY - s.day + 1)} days`}</em></div><div class="ss-days">${cells}</div>`;
 }

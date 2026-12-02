@@ -19,7 +19,7 @@ export function soilSection(tile, plant, tomorrow, delivered) {
   const band = sp ? `<line x1="${X0}" x2="${X1}" y1="${ySurf(sp.moist[1])}" y2="${ySurf(sp.moist[1])}" class="band"/><line x1="${X0}" x2="${X1}" y1="${ySurf(sp.moist[2])}" y2="${ySurf(sp.moist[2])}" class="band"/><text x="${X1 - 2}" y="${ySurf(sp.moist[2]) - 3}" class="lbl r">ideal ${pc(sp.moist[1])}-${pc(sp.moist[2])}%</text>` : '';
   const tm = tomorrow ? `<path d="M${X0 - 8} ${ySurf(tomorrow.m)} l9 -5 v10z" class="tm"/><path d="M${X0 - 8} ${yDeep(tomorrow.d ?? 0)} l9 -5 v10z" class="tm"/>` : '';
   const dd = tomorrow ? pc(tomorrow.d) - pc(d) : 0;
-  const soak = tomorrow ? `<text x="${CX + 52}" y="${DEEP.y - 2}" class="lbl">${dd === 0 ? '' : (dd > 0 ? '↓ ' : '↑ ') + Math.abs(dd) + '%'}</text>` : '';
+  const soak = tomorrow ? `<text x="${X1 - 2}" y="${DEEP.y - 3}" class="lbl r">${dd === 0 ? '' : (dd > 0 ? `soaks down ${dd}%` : `wicks up ${-dd}%`)}</text>` : '';
   const flow = delivered > 0.05 ? `<path d="M2 ${SURF.y + 22} h22 l-6 -6 m6 6 l-6 6" class="flow"/><text x="3" y="${SURF.y + 14}" class="lbl">+${delivered.toFixed(1)}</text>` : '';
   return `<svg class="section" viewBox="0 0 ${W} ${DEEP.y + DEEP.h + 14}" role="img" aria-label="Soil section">
     ${plant ? `<image href="${produce(plant.sp)}" x="${CX - 24}" y="2" width="48" height="48"/>` : '<text x="130" y="36" class="lbl">empty bed</text>'}

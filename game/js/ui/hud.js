@@ -41,10 +41,6 @@ export function createHud(G) {
   }
 
   function renderAlmanac(s) {
-    const day = shownDay(s), w = G.weather, tmr = forecastFor(s.seed, day, 1);
-    els.almanac.innerHTML = `
-      <div class="al-weather">${icon(weatherIcon(w), 30)}<span><b>${w.label}</b> ${Math.round(w.temp)}°C<br>night ${Math.round(w.nightMin)}°C</span></div>
-      <div class="al-next">${icon(weatherIcon(tmr), 20)} Tomorrow: ${tmr.label}, ${Math.round(tmr.temp)}°C${tmr.estimate ? ' <em>(estimate)</em>' : ''}</div>`;
     els.strip.innerHTML = seasonStrip(s);
     els.orders.innerHTML = orderBoard(s);
   }
@@ -127,6 +123,7 @@ export function createHud(G) {
       const now = plan(s), then = plan(s, { [id]: next }), saved = now.drawn - then.drawn;
       html = `<h4>${icon('flow', 20)} Gate ${id}: ${nm(cur)} → ${nm(next)}</h4><p class="trade ${saved > 0.4 ? 'save' : saved < -0.4 ? 'spend' : ''}">Reservoir draw tonight: ${now.drawn.toFixed(1)} → ${then.drawn.toFixed(1)} units${saved > 0.4 ? ` (saves ${saved.toFixed(1)})` : saved < -0.4 ? ` (uses ${(-saved).toFixed(1)} more)` : ''}. Reservoir holds ${Math.round(s.reservoir.level)}.</p>${rows.length ? `<ul class="rows">${rows.map((r) => `<li><span>${r.plant ? esc(SPECIES[r.plant].name) : 'Bed ' + xyOf(r.tile).join(',')}</span><b class="${r.after > r.before ? 'up' : 'down'}">${r.before.toFixed(1)} → ${r.after.toFixed(1)} water</b><em>soil tomorrow: ${pc(asIs[r.tile]?.m)} ${verdict(r.plant, asIs[r.tile]?.m)} → ${pc(changed[r.tile]?.m)} ${verdict(r.plant, changed[r.tile]?.m)}</em></li>`).join('')}</ul><p class="small">Water units per night, and each bed's surface moisture tomorrow against its crop's ideal range (forecast of tonight's rules).</p>` : '<p class="small">No beds downstream change today.</p>'}`;
     } else {
+      if (s.status === 'won') { els.tip.hidden = true; els.section.hidden = true; return; } // the festival page owns the screen
       const i = hovering && (s.plants[h.tile] || s.tiles[h.tile]) ? h.tile : focusTile();
       const pl = s.plants[i], t = s.tiles[i], tool = TOOLS.find((x) => x.id === G.tool);
       if (i == null) { els.tip.hidden = true; return; }

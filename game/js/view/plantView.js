@@ -75,7 +75,7 @@ export function buildPlantView(world) {
       if (view.overlay) {
         // colour = condition for the crop in this bed: orange below its ideal band, green inside it, blue above it (empty beds: by moisture)
         const sp = state.plants[tile] && SPECIES[state.plants[tile].sp], lo = sp ? sp.moist[1] : 0.3, hi = sp ? sp.moist[2] : 0.6;
-        if (moist < lo) c.copy(OVER_DRY).lerp(OVER_OK, clamp(moist / lo, 0, 1) ** 2); else if (moist <= hi) c.copy(OVER_OK); else c.copy(OVER_OK).lerp(OVER_WET, clamp((moist - hi) / 0.2, 0, 1));
+        if (moist < lo) c.copy(OVER_DRY).lerp(OVER_OK, clamp(moist / lo, 0, 1) ** 4); else if (moist <= hi) c.copy(OVER_OK); else c.copy(OVER_OK).lerp(OVER_WET, clamp((moist - hi) / 0.2, 0, 1));
         if (!sp) c.lerp(DRY, 0.55);
       }
       else { c.copy(DRY).lerp(WET, clamp(moist * 1.15, 0, 1)); if (!t.prep) c.lerp(WEEDY, 0.38); if (t.n > 0.6) c.multiplyScalar(0.92); }

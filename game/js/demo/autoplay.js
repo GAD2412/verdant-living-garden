@@ -40,7 +40,8 @@ function pickSpecies(s, w, bedKind, picks, taken) {
   const ok = (id) => !hardyOnly || SPECIES[id].temp[0] <= -4;
   const want = demand(s).map(([id]) => id).filter((id) => SPECIES[id].kind !== 'tree' && ok(id) && (bedKind !== 'g' || picks.includes(id)));
   const pool = [...want, ...picks.filter((id) => ok(id) && fit4(w.temp, SPECIES[id].temp) > 0.55).sort((a, b) => growing(s, a) - growing(s, b))];
-  for (const id of pool) if (id !== 'fern' && fit4(w.temp, SPECIES[id].temp) > 0.4) return id; // ferns are placed by hand below
+  // a gardener spreads risk: no single crop fills more than a dozen beds (a lavender monoculture sulks in winter light)
+  for (const id of pool) if (id !== 'fern' && fit4(w.temp, SPECIES[id].temp) > 0.4 && growing(s, id) + (taken[id] ?? 0) < 12) return id; // ferns are placed by hand below
   return null;
 }
 
