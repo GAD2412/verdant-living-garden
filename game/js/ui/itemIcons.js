@@ -23,7 +23,7 @@ const ART = {
   moonpetal: `<ellipse cx="24" cy="36" rx="21" ry="8" fill="#2f9a9a"/>${petals(8, 11, 4.6, 11, '#a98cf0', 24, 27)}${petals(6, 7, 3.4, 8, '#d6c6ff', 24, 27)}<circle cx="24" cy="27" r="3.6" fill="#ffd45a"/>`,
   emberGourd: `<ellipse cx="24" cy="30" rx="15" ry="14" fill="#d8381e"/><ellipse cx="24" cy="30" rx="6" ry="14" fill="#ff7a2a"/><ellipse cx="24" cy="30" rx="15" ry="14" fill="none" stroke="#ffc34a" stroke-width="1.6" stroke-dasharray="3 3"/><path d="M24 16Q22 9 28 6" stroke="#4d7a2c" stroke-width="3" fill="none" stroke-linecap="round"/>`,
 };
-const BAND = { carrot: '#f08a24', radish: '#df2f5a', lettuce: '#7ab648', cabbage: '#5c9a6a', tomato: '#e23a2a', strawberry: '#e8305c', pumpkin: '#e8741a', pea: '#6fc24a', sunflower: '#f2b81e', lavender: '#8a5cc4', tulip: '#ef6f9a', rose: '#c62a4c', fern: '#3f9a4a', apple: '#d8302a', moonpetal: '#8a6ce0', emberGourd: '#d8381e' };
+export const BAND = { carrot: '#f08a24', radish: '#df2f5a', lettuce: '#7ab648', cabbage: '#5c9a6a', tomato: '#e23a2a', strawberry: '#e8305c', pumpkin: '#e8741a', pea: '#6fc24a', sunflower: '#f2b81e', lavender: '#8a5cc4', tulip: '#ef6f9a', rose: '#c62a4c', fern: '#3f9a4a', apple: '#d8302a', moonpetal: '#8a6ce0', emberGourd: '#d8381e' };
 
 const cache = new Map();
 const uri = (svg) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;

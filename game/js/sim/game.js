@@ -20,6 +20,7 @@ export const UPGRADES = {
   pump: { name: 'Sluice pump', cost: 80, text: 'The reservoir pushes 50% more water through the trunk each day.' },
   hive: { name: 'Bee hive', cost: 60, text: 'More pollinators: fruit set rises on every pollination-dependent crop.' },
   heater: { name: 'Greenhouse stove', cost: 100, text: 'The greenhouse stays 3 degrees warmer, so winter crops survive.' },
+  helper: { name: 'Garden helper', cost: 90, text: 'A second gardener walks the terraces: harvests ripe crops and waters thirsty beds, drawing on the same can and reservoir.' },
   can: { name: 'Large can', cost: 40, text: 'Carry 20 water instead of 12.' },
 };
 

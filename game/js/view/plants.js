@@ -207,19 +207,19 @@ const BUILDERS = {
     // spiral vine winding up a trellis string
     const pts = [];
     for (let i = 0; i <= 12; i++) { const f = i / 12; pts.push(V(Math.sin(f * 14 + c.v) * 0.04 * (0.4 + f), f * H, Math.cos(f * 14 + c.v) * 0.04 * (0.4 + f))); }
-    b.tube(pts, 0.009, 0.005, c.c(0x4a8a32), c.c(0x78b84a), 4);
+    b.tube(pts, 0.014, 0.008, c.c(0x4a8a32), c.c(0x78b84a), 4);
     for (let i = 1; i < 12; i += 1) {
       const f = i / 12, pt = pts[i], yaw = i * 1.9 + c.v;
       if (c.rnd() < 0.15) continue;
-      b.leaf(pt, yaw, 0.2, 0.1 + 0.07 * g, 0.06, 0.3 + c.droop, c.c(0x4f9a3f), c.c(0x8ad464), { wave: 0.8, fold: 0.3, shape: 'round' });
+      b.leaf(pt, yaw, 0.2, 0.14 + 0.08 * g, 0.09, 0.3 + c.droop, c.c(0x4f9a3f), c.c(0x8ad464), { wave: 0.8, fold: 0.3, shape: 'round' });
       if (i % 3 === 0) b.tube(curve([pt, pt.clone().add(V(Math.cos(yaw) * 0.04, 0.03, Math.sin(yaw) * 0.04)), pt.clone().add(V(Math.cos(yaw) * 0.02, 0.07, Math.sin(yaw) * 0.01))], 4), 0.0025, 0.002, c.c(0x6aa83e), c.c(0x6aa83e), 3);
       if (c.openT > 0 && c.petalFade > 0 && i % 3 === 1 && f > 0.35) {
-        for (let k = 0; k < 4; k++) b.petal(pt.clone().add(V(Math.cos(yaw) * 0.05, 0.015, Math.sin(yaw) * 0.05)), yaw + k * 0.7 - 1, 0.5, 0.035 * c.openT, 0.02, 0.3, col(0xfdf4f4), col(0xf6c6de));
+        for (let k = 0; k < 4; k++) b.petal(pt.clone().add(V(Math.cos(yaw) * 0.05, 0.015, Math.sin(yaw) * 0.05)), yaw + k * 0.7 - 1, 0.5, 0.06 * c.openT, 0.035, 0.3, col(0xfdf4f4), col(0xf6c6de));
       }
-      if (c.fruitT > 0 && i % 3 === 2 && f > 0.3) {
-        const L = 0.025 + 0.09 * c.fruitT, ripe = ramp(c.p, 0.85, 1);
+      if (c.fruitT > 0 && i % 2 === 0 && f > 0.25) {
+        const L = 0.04 + 0.17 * c.fruitT, ripe = ramp(c.p, 0.85, 1);
         const base = pt.clone().add(V(Math.cos(yaw) * 0.04, -0.01, Math.sin(yaw) * 0.04));
-        b.tube(curve([base, base.clone().add(V(Math.cos(yaw) * L * 0.4, -L * 0.5, Math.sin(yaw) * L * 0.4)), base.clone().add(V(Math.cos(yaw) * L * 0.5, -L, Math.sin(yaw) * L * 0.5))], 5), 0.013 * (0.5 + ripe * 0.5), 0.006, tint(col(0x7ac24a).lerp(col(0xa9d65a), ripe), c.wilt), tint(col(0x6ab03e), c.wilt), 5);
+        b.tube(curve([base, base.clone().add(V(Math.cos(yaw) * L * 0.4, -L * 0.5, Math.sin(yaw) * L * 0.4)), base.clone().add(V(Math.cos(yaw) * L * 0.5, -L, Math.sin(yaw) * L * 0.5))], 5), 0.024 * (0.5 + ripe * 0.5), 0.01, tint(col(0x7ac24a).lerp(col(0xa9d65a), ripe), c.wilt), tint(col(0x6ab03e), c.wilt), 5);
       }
     }
     c.aphids(0, H * 0.5, 0, 0.1);
@@ -357,10 +357,10 @@ const BUILDERS = {
           const a = c.rnd(0, TAU), t = c.rnd(0.5, 1) * r;
           b.ball(o.clone().add(V(Math.cos(a) * t, c.rnd(-0.2, 0.7) * r, Math.sin(a) * t)), 0.025 * c.openT + 0.008, 0.02, 0.025 * c.openT + 0.008, col(0xfff4f6), col(0xf7c6d4), { w: 4, h: 3 });
         }
-        if (c.fruitT > 0 && k < 2) {
-          const ripe = ramp(c.p, 0.88, 1), fr = 0.018 + 0.04 * c.fruitT;
+        if (c.fruitT > 0) {
+          const ripe = ramp(c.p, 0.88, 1), fr = 0.03 + 0.07 * c.fruitT; // hang below the canopy edge so the apples read from the camera
           const fc = col(0x9cc84a).lerp(col(0xd8302a), ripe);
-          b.ball(o.clone().add(V(c.rnd(-0.6, 0.6) * r, -r * 0.55, c.rnd(-0.6, 0.6) * r)), fr, fr * 0.92, fr, tint(fc, c.wilt), tint(fc.clone().multiplyScalar(0.78), c.wilt), { w: 7, h: 5 });
+          b.ball(o.clone().add(V(c.rnd(-0.9, 0.9) * r, -r * 0.8, c.rnd(-0.9, 0.9) * r)), fr, fr * 0.95, fr, tint(fc, c.wilt), tint(fc.clone().multiplyScalar(0.78), c.wilt), { w: 7, h: 5 });
         }
       }
     }

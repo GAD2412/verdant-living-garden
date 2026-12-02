@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const server = spawn('node', [join(root, 'serve.ts'), '--port', '8124'], { stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 1500));
 const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu'] });
-const p = await b.newPage({ viewport: { width: 1500, height: 1500 } });
+const p = await b.newPage({ viewport: { width: 1500, height: 2300 } });
 await p.goto('http://localhost:8124/index.html'); await p.waitForTimeout(2500);
 await p.evaluate(async () => {
   const G = window.__G, { SPECIES } = await import('./js/sim/species.js'), { produce, seedPacket } = await import('./js/ui/itemIcons.js');

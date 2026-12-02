@@ -1,7 +1,7 @@
 // A scripted gardener that plays the real rules (no shortcuts): it proves the campaign is winnable and builds the
 // screenshot scenes. It sows by season and by open orders, waters by need, weeds, de-pests, harvests and sells.
 
-import { newGame, advanceDay, festivalScore } from '../sim/game.js';
+import { newGame, advanceDay, festivalScore, buyUpgrade } from '../sim/game.js';
 import * as A from '../sim/actions.js';
 import { deliver, openOrders, canDeliver, ORDER_BOOK } from '../sim/orders.js';
 import { PLOT_TILES, KIND, PLOTS_BESIDE, nearPond } from '../sim/layout.js';
@@ -16,7 +16,7 @@ const OF_KIND = (k) => PLOT_TILES.filter((i) => KIND[i] === k);
 const SEASON_PICKS = [
   ['radish', 'lettuce', 'carrot', 'pea', 'tulip', 'strawberry', 'cabbage'],
   ['tomato', 'sunflower', 'pumpkin', 'strawberry', 'lavender', 'rose', 'carrot'],
-  ['cabbage', 'lavender', 'tulip', 'rose', 'lettuce', 'radish', 'carrot', 'pea', 'fern'],
+  ['cabbage', 'lavender', 'tulip', 'lettuce', 'radish', 'carrot', 'pea', 'fern'],
   ['radish', 'tulip', 'lettuce', 'cabbage', 'fern'],
 ];
 const RESERVE = 10; // energy kept for tending
@@ -36,7 +36,7 @@ function demand(s) {
 function pickSpecies(s, w, bedKind, picks, taken) {
   if (bedKind === 'o') return (s.seeds.apple > 0 || s.money > 40) && growing(s, 'apple') + (taken.apple ?? 0) < 2 ? 'apple' : null;
   // late autumn: only frost-hardy crops go outdoors; the glasshouse takes the rest
-  const hardyOnly = s.day >= 27 && bedKind !== 'g' && bedKind !== 'k';
+  const hardyOnly = s.day >= 25 && bedKind !== 'g' && bedKind !== 'k';
   const ok = (id) => !hardyOnly || SPECIES[id].temp[0] <= -4;
   const want = demand(s).map(([id]) => id).filter((id) => SPECIES[id].kind !== 'tree' && ok(id) && (bedKind !== 'g' || picks.includes(id)));
   const pool = [...want, ...picks.filter((id) => ok(id) && fit4(w.temp, SPECIES[id].temp) > 0.55).sort((a, b) => growing(s, a) - growing(s, b))];
@@ -93,6 +93,7 @@ export function trade(s) {
     if (spare > 0 && SPECIES[id].price >= 4) A.sell(s, id, spare);
   }
   if (s.money > 70 && s.supplies.compost < 3) A.buySupply(s, 'compost');
+  if (s.day >= 8 && s.money > 170 && !s.upgrades.helper) buyUpgrade(s, 'helper');
 }
 
 export function playDay(s) {

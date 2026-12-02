@@ -213,7 +213,7 @@ export function createController(G) {
         cur.t += dt;
         if (task.type === 'act' && tool === 'water' && gardener.userData.pouring) {
           pourT -= dt;
-          if (pourT <= 0) { pourT = 0.05; spoutWorld(gardener, tmp); G.parts.pour(tmp.clone(), tgt.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.4, 0, (Math.random() - 0.5) * 0.4)), () => {}); }
+          if (pourT <= 0) { pourT = 0.028; spoutWorld(gardener, tmp); G.parts.pour(tmp.clone(), tgt.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.4, 0, (Math.random() - 0.5) * 0.4)), () => {}); }
         }
         if (!cur.applied && cur.t >= dur * 0.62) { cur.applied = true; apply(task); }
         if (cur.t >= dur) finish();

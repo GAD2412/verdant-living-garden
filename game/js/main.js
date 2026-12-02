@@ -17,6 +17,8 @@ import { createPortraits } from './view/portraits.js';
 import { syncFlow, animateGates } from './view/flow.js';
 import { uniforms } from './view/materials.js';
 import { createController } from './controller.js';
+import { createHelper } from './helper.js';
+import { buildFestival } from './view/festival.js';
 import { createHud } from './ui/hud.js';
 import { createSheets } from './ui/sheets.js';
 import { audio } from './audio.js';
@@ -88,6 +90,8 @@ hud.els.menu.addEventListener('click', (e) => {
 addEventListener('resize', () => stage.resize());
 derive(); hud.render(); G.dirty = false;
 G.start = { idx: idx(7, 3) };
+G.helper = createHelper(G);
+G.festival = buildFestival(stage.scene);
 installShots(G, { derive, sheets, hud, control });
 window.__G = G;
 
@@ -97,6 +101,8 @@ function frame(now) {
   if (!G.frozen) {
     G.time += dt;
     control.update(dt);
+    G.helper.update(dt);
+    G.festival.sync(G.state, G.time);
     if (G.dirty) { G.dirty = false; derive(); hud.render(); control.setHover(G.hover?.tile ?? null); }
     animateGates(world, G.state, dt);
     animateGardener(G.gardener, dt, G.gp.speed, G.time);

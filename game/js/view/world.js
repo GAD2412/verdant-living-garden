@@ -12,7 +12,7 @@ const SEASON_LOOK = [
   // sky, fog, sun colour, hemi sky, hemi ground, grass tint, canopy tint, sun intensity
   { sky: 0xbfe3f0, sun: 0xfff1d0, hemiS: 0xcfe8ff, hemiG: 0x8a9a6a, grass: 0x9fd060, leaf: 0x86c25a, sunI: 2.6 },
   { sky: 0x9fd6ee, sun: 0xffe9b8, hemiS: 0xbfe0ff, hemiG: 0x8f8f50, grass: 0xa8c850, leaf: 0x5aa83a, sunI: 3.0 },
-  { sky: 0xe6c9a0, sun: 0xffc98a, hemiS: 0xf0d9b8, hemiG: 0x8a6a3a, grass: 0xc4a84a, leaf: 0xe08a2a, sunI: 2.4 },
+  { sky: 0xb4d4e8, sun: 0xffd9a0, hemiS: 0xe2e8f0, hemiG: 0x8a7040, grass: 0xb0b84c, leaf: 0xe0832a, sunI: 2.6 },
   { sky: 0xd6e2ee, sun: 0xe8f0ff, hemiS: 0xdce8f6, hemiG: 0x9aa4b0, grass: 0xe8eef2, leaf: 0xb0bcc0, sunI: 1.9 },
 ];
 

@@ -5,7 +5,8 @@ import * as THREE from 'three';
 import { standard } from './materials.js';
 import { clamp, smooth } from '../sim/rng.js';
 
-const skin = standard(0xe8b890), shirt = standard(0x4f8f6a), trousers = standard(0x6a5a4a), boot = standard(0x4a3426), hatMat = standard(0xe2c070), band = standard(0xc8483a), apron = standard(0xefe4c8);
+const skin = standard(0xe8b890), trousers = standard(0x5b6b8c), boot = standard(0x4a3426), band = standard(0xc8483a), apron = standard(0xf3e8cc), glove = standard(0xd8a838), cheek = standard(0xe98d7a), hairM = standard(0x6a3a22);
+const PALETTES = { player: [standard(0x3f9a6a), standard(0xe8c870)], helper: [standard(0xd2693f), standard(0x7aa8d8)] };
 
 function limb(len, r0, r1, mat) {
   const g = new THREE.Group();
@@ -13,25 +14,32 @@ function limb(len, r0, r1, mat) {
   return g;
 }
 
-export function buildGardener() {
+export function buildGardener(who = 'player') {
+  const [shirt, hatMat] = PALETTES[who];
   const root = new THREE.Group();
   const hips = new THREE.Group(); hips.position.y = 0.62; root.add(hips);
   const torso = new THREE.Group(); hips.add(torso);
   const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.3, 5, 10), shirt); body.position.y = 0.26; body.castShadow = true; torso.add(body);
   const ap = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.06), apron); ap.position.set(0, 0.22, 0.15); torso.add(ap);
+  for (const x of [-0.1, 0.1]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.3, 0.02), apron); st.position.set(x, 0.42, 0.14); st.rotation.z = -x * 1.2; torso.add(st); }
+  const pouch = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 0.05), standard(0xb8864e)); pouch.position.set(0.1, 0.12, 0.19); torso.add(pouch);
+  const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.04, 12), standard(0x6a4a2c)); belt.position.y = 0.1; torso.add(belt);
   const head = new THREE.Group(); head.position.y = 0.66; torso.add(head);
   const face = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), skin); face.castShadow = true; head.add(face);
   for (const x of [-0.055, 0.055]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), standard(0x2a2018)); e.position.set(x, 0.015, 0.135); head.add(e); }
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 5), skin); nose.position.set(0, -0.015, 0.152); head.add(nose);
+  for (const x of [-0.09, 0.09]) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), cheek); c.scale.set(1, 0.7, 0.4); c.position.set(x, -0.04, 0.128); head.add(c); }
+  const braid = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.16, 3, 6), hairM); braid.position.set(0, -0.1, -0.15); head.add(braid);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), standard(0x6a3a22)); hair.position.set(0, 0.015, -0.015); head.add(hair);
   const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 20), hatMat); brim.position.y = 0.1; brim.castShadow = true; head.add(brim);
   const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.12, 14), hatMat); crown.position.y = 0.17; head.add(crown);
   const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.03, 14), band); hb.position.y = 0.13; head.add(hb);
   const armL = limb(0.4, 0.045, 0.04, shirt), armR = limb(0.4, 0.045, 0.04, shirt);
   armL.position.set(-0.23, 0.5, 0); armR.position.set(0.23, 0.5, 0); torso.add(armL, armR);
-  for (const a of [armL, armR]) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), skin); h.position.y = -0.4; a.add(h); }
+  for (const a of [armL, armR]) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), glove); h.position.y = -0.4; a.add(h); const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.06, 8), glove); cuff.position.y = -0.34; a.add(cuff); }
   const legL = limb(0.5, 0.06, 0.05, trousers), legR = limb(0.5, 0.06, 0.05, trousers);
   legL.position.set(-0.09, 0, 0); legR.position.set(0.09, 0, 0); hips.add(legL, legR);
-  for (const l of [legL, legR]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.2), boot); b.position.set(0, -0.5, 0.04); b.castShadow = true; l.add(b); }
+  for (const l of [legL, legR]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.11, 0.22), boot); b.position.set(0, -0.5, 0.04); b.castShadow = true; l.add(b); const cf = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.065, 0.1, 7), boot); cf.position.y = -0.42; l.add(cf); }
   // held tool lives in the right hand
   const tool = new THREE.Group(); tool.position.set(0, -0.4, 0.05); armR.add(tool);
   root.scale.setScalar(1.05);

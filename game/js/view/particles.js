@@ -21,7 +21,7 @@ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vecto
 
 export function buildParticles(scene) {
   const rnd = mulberry32(99);
-  const drops = new Pool(scene, new THREE.SphereGeometry(0.04, 6, 5), new THREE.MeshStandardMaterial({ color: 0x9fdcf4, roughness: 0.2, emissive: 0x2a6a8a, emissiveIntensity: 0.5 }), 220);
+  const drops = new Pool(scene, new THREE.SphereGeometry(0.055, 6, 5), new THREE.MeshStandardMaterial({ color: 0xb6ecff, roughness: 0.15, emissive: 0x3a9ac8, emissiveIntensity: 0.8 }), 220);
   const puffs = new Pool(scene, new THREE.IcosahedronGeometry(0.05, 0), new THREE.MeshStandardMaterial({ color: 0x6a4a2e, roughness: 1 }), 120);
   const sparkles = new Pool(scene, new THREE.OctahedronGeometry(0.05, 0), new THREE.MeshBasicMaterial({ color: 0xffe27a }), 90);
   const leaves = new Pool(scene, new THREE.PlaneGeometry(0.1, 0.07), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 1 }), 160);
@@ -53,7 +53,7 @@ export function buildParticles(scene) {
         if (pool === rain || pool === snow) continue;
         it.age += dt; it.vel.y -= (it.grav ?? 0) * dt; it.pos.addScaledVector(it.vel, dt); it.rot += it.spin * dt;
         const done = it.age >= (it.ttl ?? 1);
-        if (it.drop && done) { it.life = 0; if (it.onDone) it.onDone(it.pos); }
+        if (it.drop && done) { it.life = 0; out.splash(it.pos, 2); if (it.onDone) it.onDone(it.pos); } // the drop lands: a small splash on the soil
         else if (done) it.life = 0;
         const s = it.scale * (pool === sparkles ? 1 - it.age / it.ttl : 1);
         if (it.life > 0) { eul.set(it.rot, it.rot * 0.7, it.rot * 0.3); q.setFromEuler(eul); m4.compose(it.pos, q, sc.setScalar(Math.max(0.001, s))); pool.mesh.setMatrixAt(i, m4); if (it.color) pool.mesh.setColorAt(i, it.color); }

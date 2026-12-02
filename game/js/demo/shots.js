@@ -9,20 +9,21 @@ import { SPECIES, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
 
 const SCENES = {
-  garden: { day: 29, zoom: 2.3, crop: 'dense', tool: 'water', act: 'water' },
+  garden: { day: 33, zoom: 2.6, crop: 'dense', tool: 'water', act: 'water' },
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
   planner: { day: 20, zoom: 1.5, tool: 'hand', overlay: true, gate: 'c' },
-  festival: { day: 49, zoom: 1.2, tool: 'hand', sheet: 'festival' },
+  festival: { day: 49, zoom: 1.85, at: [27.2, 20.2], tool: 'hand', sheet: 'festival' },
 };
 
 // the most developed plant of a species: the natural focus of a scene
 const bestOf = (s, sp) => Object.entries(s.plants).filter(([, p]) => p.sp === sp).sort((a, b) => b[1].p - a[1].p)[0]?.[0];
 const fullBloom = (s, sp) => Object.values(s.plants).some((p) => p.sp === sp && p.p >= 0.85 && p.health > 0.7 && isBlooming(SPECIES[sp], p.p));
-// the bed with the most planted neighbours: where the garden looks fullest
+// the bed with the most colour nearby: distinct species in flower or carrying ripe fruit, then plain plant count
+const showy = (p) => (SPECIES[p.sp].bloom ? isBlooming(SPECIES[p.sp], p.p) : p.p >= 0.75) && p.health > 0.5 && p.sp !== 'fern';
 function densest(s) {
   const at = Object.keys(s.plants).map((i) => [i, ...xyOf(+i)]);
-  const ripe = (i) => (s.plants[i].p >= 0.7 ? 2 : 1); // ripe crops carry the colour, so a bed beside them is the better focus
-  const score = ([, x, y]) => at.filter(([, a, b]) => Math.abs(a - x) <= 2 && Math.abs(b - y) <= 2).reduce((n, q) => n + ripe(q[0]), 0);
+  const near = ([, x, y]) => at.filter(([, a, b]) => Math.abs(a - x) <= 3 && Math.abs(b - y) <= 3).map((q) => s.plants[q[0]]);
+  const score = (q) => { const n = near(q); return new Set(n.filter(showy).map((p) => p.sp)).size * 4 + n.length * 0.3; };
   return at.map((q) => [q[0], score(q)]).sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
@@ -37,6 +38,7 @@ export function installShots(G, { derive, sheets, hud, control }) {
   derive();
 
   const target = scene.crop === 'dense' ? densest(s) : scene.crop ? bestOf(s, scene.crop) : null;
+  if (scene.at) { G.gp.x = scene.at[0] - 0.5; G.gp.z = scene.at[1] - 2.2; G.stage.follow.set(scene.at[0], 0, scene.at[1]); }
   if (target != null) { const [x, y] = xyOf(+target); const side = scene.act ? 1.2 : 1.5; G.gp.x = x + side; G.gp.z = y + (scene.act ? 0.5 : -0.4); G.stage.follow.set(G.gp.x, 3, G.gp.z); }
   G.tool = scene.tool; setTool(G.gardener, scene.tool);
   if (scene.overlay) G.ui.toggleOverlay();
