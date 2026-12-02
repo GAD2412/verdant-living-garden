@@ -31,7 +31,7 @@ const stage = buildStage(document.getElementById('stage'));
 const world = buildWorld(stage.scene);
 Object.assign(G, { stage, world, plants: buildPlantView(world), fauna: buildFauna(stage.scene), parts: buildParticles(stage.scene), gardener: buildGardener() });
 stage.scene.add(G.gardener);
-G.gardener.scale.setScalar(1.4);
+G.gardener.scale.setScalar(1.75);
 G.gardener.position.set(G.gp.x, heightOf(3), G.gp.z);
 stage.zoomGoal = stage.zoom = 1.3;
 setTool(G.gardener, G.tool);
@@ -106,7 +106,7 @@ function frame(now) {
     if (G.dirty) { G.dirty = false; derive(); hud.render(); control.setHover(G.hover?.tile ?? null); }
     animateGates(world, G.state, dt);
     animateGardener(G.gardener, dt, G.gp.speed, G.time);
-    stage.follow.set(G.gp.x, G.gardener.position.y, G.gp.z);
+    stage.follow.set(G.gp.x + (G.camShift?.[0] ?? 0), G.gardener.position.y, G.gp.z + (G.camShift?.[1] ?? 0)); // camShift is only used to frame screenshot scenes
     uniforms.uTime.value = G.time;
     G.plants.sync(G.state, G.time, dt);
     G.fauna.sync(G.state, G.time, dt, G.weather);

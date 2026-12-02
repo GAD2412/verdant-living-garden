@@ -21,7 +21,7 @@ const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vecto
 
 export function buildParticles(scene) {
   const rnd = mulberry32(99);
-  const drops = new Pool(scene, new THREE.SphereGeometry(0.055, 6, 5), new THREE.MeshStandardMaterial({ color: 0xb6ecff, roughness: 0.15, emissive: 0x3a9ac8, emissiveIntensity: 0.8 }), 220);
+  const drops = new Pool(scene, new THREE.SphereGeometry(0.09, 6, 5), new THREE.MeshStandardMaterial({ color: 0xb6ecff, roughness: 0.15, emissive: 0x3a9ac8, emissiveIntensity: 0.8 }), 220);
   const puffs = new Pool(scene, new THREE.IcosahedronGeometry(0.05, 0), new THREE.MeshStandardMaterial({ color: 0x6a4a2e, roughness: 1 }), 120);
   const sparkles = new Pool(scene, new THREE.OctahedronGeometry(0.05, 0), new THREE.MeshBasicMaterial({ color: 0xffe27a }), 90);
   const leaves = new Pool(scene, new THREE.PlaneGeometry(0.1, 0.07), new THREE.MeshStandardMaterial({ color: 0xffffff, side: THREE.DoubleSide, roughness: 1 }), 160);

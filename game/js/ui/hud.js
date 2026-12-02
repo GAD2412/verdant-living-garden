@@ -7,6 +7,7 @@ import { SPECIES, SPECIES_IDS, stageOf } from '../sim/species.js';
 import { SEASONS, SEASON_DAYS, YEAR_DAYS, seasonOf, dayInSeason, weatherOf, forecastFor } from '../sim/weather.js';
 import { CAUSE_TEXT, conditions } from '../sim/growth.js';
 import { ROOT } from '../sim/species.js';
+import { tomorrowSoil } from '../sim/game.js';
 import { ENERGY_MAX, harvestCount, harvestQuality } from '../sim/garden.js';
 import { openOrders, shownDay } from '../sim/game.js';
 import { FESTIVAL_DAY } from '../sim/game.js';
@@ -64,6 +65,7 @@ export function createHud(G) {
   }
 
   function renderMenu() {
+    document.getElementById('legend').hidden = !G.overlay;
     const items = [['calendar', 'Garden Calendar', 'C'], ['herbarium', 'Living Herbarium', 'J'], ['diary', 'Garden Diary', 'Y'], ['market', 'Market', 'M'], ['orders', 'Orders', 'O'], ['upgrades', 'Upgrades', 'U'], ['overlay', 'Water overlay', 'G']];
     els.menu.innerHTML = items.map(([id, label, key]) => `<button data-menu="${id}" class="${id === 'overlay' && G.overlay ? 'on' : ''}" title="${label} (${key})">${icon(id === 'overlay' ? 'flow' : id, 24)}<span>${label.split(' ').pop()}</span><kbd>${key}</kbd></button>`).join('')
       + `<button data-menu="endday" class="endday" title="Rest and start the next day (N)">${icon('moon', 24)}<span>Next day</span><kbd>N</kbd></button>`;
@@ -86,6 +88,20 @@ export function createHud(G) {
   // ---- hover card
   function planName(i) { const pl = G.state.plants[i]; return pl ? SPECIES[pl.sp].name : null; }
 
+  // tomorrow's soil, cached per (day, energy, can, plant count, gate override): the hover tip asks every pointer move
+  let soilKey = '', soilVal = null;
+  function soilTomorrow(gates) {
+    const s = G.state, key = [s.day, s.energy, s.can.water, Object.keys(s.plants).length, JSON.stringify(s.gates), JSON.stringify(gates)].join('|');
+    if (key !== soilKey) { soilKey = key; soilVal = tomorrowSoil(s, gates); }
+    return soilVal;
+  }
+  const pc = (v) => Math.round((v ?? 0) * 100) + '%';
+
+  // Legend for the soil cutaway: shown only in the water overlay
+  const legend = document.createElement('div'); legend.id = 'legend'; legend.hidden = true;
+  legend.innerHTML = '<b>Soil cutaway</b><span><i style="background:linear-gradient(90deg,#d8a860,#2a78c8)"></i>deep water: dry → full</span><span>surface strip: <i style="background:#f08a30"></i>dry <i style="background:#5fd0e8"></i>good <i style="background:#9a5ad0"></i>waterlogged</span><span><u></u>roots: longer = deeper-rooted</span>';
+  document.body.appendChild(legend);
+
   function tip() {
     const h = G.hover, s = G.state;
     if (!h || !h.check) { els.tip.hidden = true; return; }
@@ -95,12 +111,14 @@ export function createHud(G) {
       const id = h.check.gate, cur = s.gates[id], next = cur === 1 ? 0.5 : cur === 0.5 ? 0 : 1, nm = (v) => (v === 1 ? 'open' : v === 0.5 ? 'half open' : 'closed');
       const pv = G.hoverGate;
       const rows = (pv?.rows ?? []).filter((r) => Math.abs(r.after - r.before) > 0.01).slice(0, 6);
-      html = `<h4>${icon('flow', 20)} Gate ${id}: ${nm(cur)}</h4><p>Click to set it ${nm(next)}.</p>${rows.length ? `<ul class="rows">${rows.map((r) => `<li><span>${r.plant ? esc(SPECIES[r.plant].name) : 'Bed ' + xyOf(r.tile).join(',')}</span><b class="${r.after > r.before ? 'up' : 'down'}">${r.before.toFixed(1)} → ${r.after.toFixed(1)}</b></li>`).join('')}</ul><p class="small">Daily water units delivered downstream.</p>` : '<p class="small">No beds downstream change today.</p>'}`;
+      const asIs = rows.length ? soilTomorrow(null) : null, changed = rows.length ? soilTomorrow({ [id]: next }) : null; // tomorrow's soil with the gate as it is and as it would be
+      html = `<h4>${icon('flow', 20)} Gate ${id}: ${nm(cur)} → ${nm(next)}</h4>${rows.length ? `<ul class="rows">${rows.map((r) => `<li><span>${r.plant ? esc(SPECIES[r.plant].name) : 'Bed ' + xyOf(r.tile).join(',')}</span><b class="${r.after > r.before ? 'up' : 'down'}">${r.before.toFixed(1)} → ${r.after.toFixed(1)} water</b><em>soil tomorrow ${pc(asIs[r.tile]?.m)} → ${pc(changed[r.tile]?.m)}</em></li>`).join('')}</ul><p class="small">Water units per day delivered downstream, and the surface moisture each bed ends up with tomorrow (a forecast of tonight's rules).</p>` : '<p class="small">No beds downstream change today.</p>'}`;
     } else {
       if (pl) {
         const sp = SPECIES[pl.sp], c = conditions(s, G.micro, G.weather, i), st = stageOf(sp, pl.p);
         const worst = Object.entries(c.fits).sort((a, b) => a[1] - b[1])[0];
-        html += `<h4>${esc(sp.name)} <small>${esc(st.name)}${pl.p >= 1 ? ', ripe' : ''}</small></h4>
+        const tm = G.overlay ? soilTomorrow(null)[i] : null;
+        html += `<h4>${esc(sp.name)} <small>${esc(st.name)}${pl.p >= 1 ? ', ripe' : ''}</small></h4>${tm ? `<p class="small">Tomorrow: surface ${pc(t.m)} → ${pc(tm.m)}, deep ${pc(t.d)} → ${pc(tm.d)}</p>` : ''}
           <div class="fits">${Object.entries(c.fits).map(([k, v]) => `<div><span>${k}</span>${meter(v, fitClass(v))}</div>`).join('')}</div>
           <p class="small">${worst[1] < 0.7 ? `Growth is held back: ${CAUSE_TEXT[worst[0]](c, sp)}.` : 'Growing well.'}${pl.pests > 0.2 ? ' Pests are feeding on it.' : ''} ${(ROOT[pl.sp] ?? 0.4) >= 0.7 ? 'Deep roots: it drinks from the deep soil.' : (ROOT[pl.sp] ?? 0.4) <= 0.3 ? 'Shallow roots: needs surface water.' : 'Medium roots.'}</p>`;
       } else if (t) {

@@ -52,7 +52,7 @@ export function buildPlantView(world) {
       e.mesh.position.set(x + 0.5, y0, y + 0.5);
       e.mesh.rotation.y = hash01(i, 3) * 6.28;
       const born = clamp((time - e.born) * 2.2, 0, 1);
-      e.mesh.scale.setScalar(1.18 * jitter * pop * (0.4 + 0.6 * born) * (1 + flash * 0.1));
+      e.mesh.scale.setScalar(1.3 * jitter * pop * (0.4 + 0.6 * born) * (1 + flash * 0.1));
       if (flash > 0) view.flash.set(i, Math.max(0, flash - dt * 3));
     }
     for (const [i, e] of meshes) if (!seen.has(i)) { group.remove(e.mesh); meshes.delete(i); }
@@ -93,7 +93,7 @@ export function buildPlantView(world) {
       if (pl) for (let k = 0; k < 3; k++) { const reach = (ROOT[pl.sp] ?? 0.4) * (0.35 + 0.65 * Math.min(1, pl.p * 2)); const len = H * (0.25 + 0.65 * reach) * (k === 1 ? 1 : 0.6); put(cut.root, nr++, cx + (k - 1) * 0.2, top + H - len / 2 - 0.02, z + 0.025, 0.05, len, 0.04); }
       // colour = condition: deep layer tan (dry) to deep blue (full); surface strip orange (dry), cyan (comfortable), violet (waterlogged for this crop)
       const sp = pl && SPECIES[pl.sp];
-      c.set(0xd8a860).lerp(new THREE.Color(0x2a78c8), clamp(t.d * 1.25, 0, 1)); cut.deep.setColorAt(nb, c);
+      c.set(0xd8a860).lerp(new THREE.Color(0x2a78c8), clamp(t.d * 1.5, 0, 1)); cut.deep.setColorAt(nb, c);
       c.set(sp && t.m < sp.moist[0] ? 0xf08a30 : sp && t.m > sp.moist[3] ? 0x9a5ad0 : 0x5fd0e8); cut.top.setColorAt(nb, c);
       nb++;
     });

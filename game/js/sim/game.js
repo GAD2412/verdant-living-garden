@@ -144,5 +144,13 @@ export function forecast(state, days) {
   return { ripe, reports, final: sim };
 }
 
+// Tomorrow's soil if tonight's rules run with the given gate settings: a clone is advanced one day, the real state is untouched.
+export function tomorrowSoil(state, gates = null) {
+  const sim = JSON.parse(JSON.stringify({ ...state, diary: undefined }));
+  if (gates) Object.assign(sim.gates, gates);
+  advanceDay(sim);
+  return sim.tiles;
+}
+
 export const seasonName = (day) => SEASONS[seasonOf(day)];
 export { openOrders };

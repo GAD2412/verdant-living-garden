@@ -150,3 +150,13 @@ table.t { width: 100%; border-collapse: collapse; } table.t td, table.t th { pad
 #tools { padding: 4px; } #tools button { padding: 2px 2px 1px; } #tools button span { font-size: 12px; }
 
 .chip { grid-template-columns: 34px auto; padding-right: 7px; } .chip b { align-self: center; font-size: 15px; }
+
+/* soil cutaway legend (water overlay) */
+#legend { position: absolute; left: 50%; top: 86px; transform: translateX(-50%); display: flex; gap: 14px; align-items: center; padding: 5px 14px; font-size: 13px; background: var(--paper, #fbf4e2); border: 1px solid var(--line, #d9c9a3); border-radius: 10px; box-shadow: 0 2px 8px #0003; white-space: nowrap; pointer-events: none; z-index: 5; }
+#legend b { color: var(--forest, #2e5a3c); }
+#legend i { display: inline-block; width: 22px; height: 9px; border-radius: 2px; vertical-align: middle; margin: 0 2px; }
+#legend u { display: inline-block; width: 3px; height: 14px; background: #f6efe0; border: 1px solid #8a7a5a; vertical-align: middle; margin-right: 4px; }
+#tip .rows em { display: block; font-size: 12px; color: var(--ink-soft, #6a5d44); font-style: normal; }
+#tip .rows li { flex-wrap: wrap; } #tip .rows em { flex-basis: 100%; }
+#legend[hidden] { display: none; }
+.rows li.adv { display: block; margin-bottom: 6px; }

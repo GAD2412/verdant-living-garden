@@ -94,11 +94,11 @@ export function soakNight(state, micro) {
   for (const k of Object.keys(state.tiles)) {
     const t = state.tiles[k];
     if (!t || !t.prep) continue;
-    const soak = Math.min(Math.max(0, t.m - 0.3) * 0.3, 1 - t.d);
+    const soak = Math.min(Math.max(0, t.m - 0.3) * 0.2, 1 - t.d);
     t.m -= soak; t.d += soak;
     const wick = Math.max(0, t.d - t.m) * 0.1;
     t.m += wick; t.d -= wick;
-    t.d = Math.max(0, t.d - (t.mulch > 0 ? 0.008 : 0.016)); // slow deep evaporation
+    t.d = Math.max(0, t.d * 0.9 - (t.mulch > 0 ? 0.008 : 0.016)); // water below the roots drains away (10% a night) and a little evaporates
   }
 }
 

@@ -192,7 +192,7 @@ const BUILDERS = {
       for (let k = 0; k < 5; k++) b.petal(o, k * TAU / 5, 0.9 - 0.6 * c.openT, 0.07 * c.openT * c.petalFade + 0.01, 0.03, 0.4, col(0xf0a010), col(0xffd04a));
     }
     if (c.fruitT > 0) {
-      const r = 0.04 + 0.17 * c.fruitT, ripe = ramp(c.p, 0.85, 1);
+      const r = 0.05 + 0.23 * c.fruitT, ripe = ramp(c.p, 0.85, 1);
       const fc = col(0x7ba04a).lerp(col(0xea7e1c), ripe);
       b.ball(V(0.2, r * 0.9, 0.16), r, r * 0.85, r, tint(fc, c.wilt), tint(fc.clone().multiplyScalar(0.8), c.wilt), { w: 14, h: 8, ribs: 9, ribDepth: 0.09 });
       b.tube([V(0.2, r * 1.6, 0.16), V(0.2, r * 1.9, 0.16)], 0.014, 0.01, col(0x6a8a3a), col(0x5a7a2e), 5);

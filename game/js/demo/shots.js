@@ -9,7 +9,7 @@ import { SPECIES, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
 
 const SCENES = {
-  garden: { day: 24, zoom: 2.6, crop: 'dense', tool: 'water', act: 'water' },
+  garden: { day: 30, zoom: 2.6, crop: 'dense', shift: [-1.6, 0.9], tool: 'water', act: 'water' },
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
   diary: { day: 33, zoom: 2.4, crop: 'dense', tool: 'hand', sheet: 'diary', bed: ['tomato', 'pumpkin', 'strawberry', 'sunflower'] },
   planner: { day: 20, zoom: 2.4, crop: 'dense', tool: 'hand', overlay: true, gate: 'c' },
@@ -41,6 +41,7 @@ export function installShots(G, { derive, sheets, hud, control }) {
   const target = scene.crop === 'dense' ? densest(s) : scene.crop ? bestOf(s, scene.crop) : null;
   if (scene.at) { G.gp.x = scene.at[0] - 0.5; G.gp.z = scene.at[1] - 2.2; G.stage.follow.set(scene.at[0], 0, scene.at[1]); }
   if (target != null) { const [x, y] = xyOf(+target); const side = scene.act ? 1.2 : 1.5; G.gp.x = x + side; G.gp.z = y + (scene.act ? 0.5 : -0.4); G.stage.follow.set(G.gp.x, 3, G.gp.z); }
+  if (scene.shift) G.camShift = scene.shift;
   G.tool = scene.tool; setTool(G.gardener, scene.tool);
   if (scene.overlay) G.ui.toggleOverlay();
   G.stage.zoomGoal = G.stage.zoom = scene.zoom;
