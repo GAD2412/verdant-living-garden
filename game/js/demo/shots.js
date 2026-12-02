@@ -10,7 +10,7 @@ import { setTool } from '../view/gardener.js';
 import { walkable, inReach } from '../walk.js';
 
 const SCENES = {
-  garden: { day: 30, zoom: 2.2, crop: 'dense', shift: [0, 0], tool: 'water', act: 'water' },
+  garden: { day: 30, zoom: 2.2, crop: 'dense', shift: [-1.2, 0.5], tool: 'water', act: 'water' },
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
   diary: { day: 33, zoom: 2.4, crop: 'dense', tool: 'hand', sheet: 'diary', bed: ['tomato', 'pumpkin', 'strawberry', 'sunflower'] },
   planner: { day: 20, zoom: 1.75, at: [14, 9.6], tool: 'hand', overlay: true, gate: 'c', focusNear: 'c' },

@@ -187,13 +187,15 @@ export function buySupply(state, kind) {
   return { ok: true, cost };
 }
 
+// What one unit of this crop sells for at its current average quality: the market screen, the basket and sell() all use it.
+export const sellPrice = (state, id) => Math.max(1, Math.round(SPECIES[id].price * (0.6 + 0.4 * (state.harvest[id].q / state.harvest[id].n))));
+
 export function sell(state, id, n = 1) {
   const sp = SPECIES[id];
   const have = harvestCount(state, id);
   n = Math.min(n, have);
   if (n < 1) return fail('nothing to sell');
-  const q = state.harvest[id].q / state.harvest[id].n;
-  const each = Math.max(1, Math.round(sp.price * (0.6 + 0.4 * q)));
+  const each = sellPrice(state, id);
   takeHarvest(state, id, n);
   state.money += each * n;
   state.stats.sold += n;

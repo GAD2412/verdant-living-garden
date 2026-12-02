@@ -2,11 +2,17 @@
 // and wires the controller, HUD and journal sheets together. All game rules live in sim/; all drawing lives in view/.
 
 import * as THREE from 'three';
+// order matters for the source outline: rules first, then the player-facing logic and interface, then the drawing code
 import { advanceDay, newGame, shownDay, FESTIVAL_DAY } from './sim/game.js';
 import { computeMicro } from './sim/microclimate.js';
 import { weatherOf, seasonOf, SEASONS } from './sim/weather.js';
 import { SPECIES_IDS } from './sim/species.js';
 import { idx, heightOf } from './sim/layout.js';
+import { createController } from './controller.js';
+import { createHelper } from './helper.js';
+import { createHud } from './ui/hud.js';
+import { createSheets } from './ui/sheets.js';
+import { audio } from './audio.js';
 import { buildStage } from './view/stage.js';
 import { buildWorld } from './view/world.js';
 import { buildPlantView } from './view/plantView.js';
@@ -16,13 +22,8 @@ import { buildGardener, animateGardener, setTool } from './view/gardener.js';
 import { createPortraits } from './view/portraits.js';
 import { syncFlow, animateGates } from './view/flow.js';
 import { uniforms } from './view/materials.js';
-import { createController } from './controller.js';
-import { createHelper } from './helper.js';
 import { buildFestival } from './view/festival.js';
 import { buildFlowArrows } from './view/flowArrows.js';
-import { createHud } from './ui/hud.js';
-import { createSheets } from './ui/sheets.js';
-import { audio } from './audio.js';
 import { installShots } from './demo/shots.js';
 
 const params = new URLSearchParams(location.search);
