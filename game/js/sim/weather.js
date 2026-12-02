@@ -33,9 +33,21 @@ function spellFor(seed, day) {
 
 const LABELS = { storm: 'Storm', rainy: 'Rainy spell', coldSnap: 'Cold snap', heatwave: 'Heatwave', drought: 'Dry spell' };
 
+// Mean temperature (C) at anchor days, eased between them: a cool spring, a hot mid-summer, a sharp autumn, a frosty winter.
+const TEMP_ANCHORS = [[1, 11], [12, 17], [20, 25], [26, 26], [36, 9], [42, -2], [48, 6]];
+function seasonalTemp(d) {
+  for (let k = 1; k < TEMP_ANCHORS.length; k++) {
+    const [d1, t1] = TEMP_ANCHORS[k];
+    if (d > d1) continue;
+    const [d0, t0] = TEMP_ANCHORS[k - 1], u = (d - d0) / (d1 - d0);
+    return t0 + (t1 - t0) * u * u * (3 - 2 * u);
+  }
+  return TEMP_ANCHORS.at(-1)[1];
+}
+
 export function weatherOf(seed, day) {
   const season = seasonOf(day);
-  const baseT = 14 + 13 * Math.sin((2 * Math.PI * (((day - 1) % YEAR_DAYS) + 1 - 3.5)) / YEAR_DAYS);
+  const baseT = seasonalTemp(((day - 1) % YEAR_DAYS) + 1);
   const event = spellFor(seed, day);
   let temp = baseT + (hash01(seed, day, 1) - 0.5) * 5;
   let rain = hash01(seed, day, 2) < RAIN_CHANCE[season] ? 0.3 + 0.7 * hash01(seed, day, 3) : 0;

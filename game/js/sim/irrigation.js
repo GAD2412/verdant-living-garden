@@ -56,11 +56,14 @@ function sumDraw(flow, delivered) {
   return d;
 }
 
-// How much water a plot would accept: only dug beds that hold a growing plant, up to field capacity.
+// Channels top beds up to field capacity, inside every crop's comfortable band; wet-loving species need the pond or the can.
+const FIELD_CAP = 0.7;
+
+// How much water a plot would accept: only dug beds, up to field capacity (bedded plants drink fully, empty beds a third).
 function thirst(state, i) {
   const t = state.tiles[i];
   if (!t || !t.prep) return 0;
-  return Math.max(0, 1 - t.m) * CAP_UNITS * (state.plants[i] ? 1 : 0.35);
+  return Math.max(0, FIELD_CAP - t.m) * CAP_UNITS * (state.plants[i] ? 1 : 0.35);
 }
 
 export function applyIrrigation(state) {

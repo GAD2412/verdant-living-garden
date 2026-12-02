@@ -14,7 +14,7 @@ export function conditions(state, micro, weather, i) {
   const light = clamp(m.light * (0.35 + 0.65 * seasonLight) * (state.tiles[i].net ? 0.94 : 1), 0, 1.1);
   const temp = tileTemp(micro, i, weather);
   const fits = {
-    water: fit4(t.m, sp.moist),
+    water: fit4(t.m, [sp.moist[0], sp.moist[1], sp.moist[2], sp.moist[3] + 0.12]), // waterlogging bites gradually
     light: fit4(light, sp.light),
     heat: fit4(temp, sp.temp),
     soil: clamp(0.35 + t.n * 1.3, 0, 1),
@@ -51,7 +51,7 @@ export function growPlant(state, micro, weather, i) {
   pl.health = health;
   pl.cause = health < 0.8 ? (frostHit ? 'frost' : pl.pests > 0.3 ? 'pests' : pl.rot > 0.3 ? 'rot' : c.weedPenalty > 0.12 && worstV > 0.8 ? 'weeds' : worst) : null;
   pl.cond = c;
-  const speed = health * fit4(c.temp, sp.temp) ** 0.5 * (1 + (pl.boost ?? 0));
+  const speed = (0.3 + 0.7 * health) * (0.35 + 0.65 * fit4(c.temp, sp.temp) ** 0.5) * (1 + (pl.boost ?? 0)); // poor conditions slow growth; only neglect kills
   const ripe = pl.p >= 1;
   if (!ripe) {
     pl.p = clamp(pl.p + (speed / sp.grow) * (pl.age === 0 ? 0.5 : 1), 0, 1);
@@ -72,7 +72,8 @@ export function dailyLoss(state, weather, micro, t) {
   const base = 0.045 + 0.09 * heat * weather.sun + 0.03 * weather.wind;
   const shade = 1 - 0.4 * micro.shade;
   const mulch = t.mulch > 0 ? 0.45 : 1;
-  return base * shade * mulch;
+  const drain = Math.max(0, t.m - 0.8) * 0.4; // soil that is already saturated sheds the excess
+  return base * shade * mulch + drain;
 }
 
 export function rainfall(state, weather, micro) {
@@ -80,7 +81,7 @@ export function rainfall(state, weather, micro) {
   for (const [k, t] of Object.entries(state.tiles)) {
     if (!t || !t.prep) continue;
     if (micro[k]?.greenhouse) continue;
-    t.m = clamp(t.m + weather.rain * 0.45, 0, 1.2);
+    t.m = clamp(t.m + weather.rain * 0.2, 0, 1.2);
   }
   state.reservoir.level = Math.min(state.reservoir.cap, state.reservoir.level + weather.rain * 14);
 }

@@ -2,8 +2,7 @@
 // and wires the controller, HUD and journal sheets together. All game rules live in sim/; all drawing lives in view/.
 
 import * as THREE from 'three';
-import { newGarden } from './sim/garden.js';
-import { advanceDay, FESTIVAL_DAY } from './sim/game.js';
+import { advanceDay, newGame, FESTIVAL_DAY } from './sim/game.js';
 import { computeMicro } from './sim/microclimate.js';
 import { weatherOf, seasonOf, SEASONS } from './sim/weather.js';
 import { SPECIES_IDS } from './sim/species.js';
@@ -24,7 +23,7 @@ import { audio } from './audio.js';
 import { installShots } from './demo/shots.js';
 
 const params = new URLSearchParams(location.search);
-const G = { state: newGarden(Number(params.get('seed')) || 7), tool: 'prepare', seed: null, hover: null, hoverGate: null, overlay: false, time: 0, gp: { x: 7.5, z: 3.5, speed: 0 }, params };
+const G = { state: newGame(Number(params.get('seed')) || 7), tool: 'prepare', seed: null, hover: null, hoverGate: null, overlay: false, time: 0, gp: { x: 7.5, z: 3.5, speed: 0 }, params };
 
 const stage = buildStage(document.getElementById('stage'));
 const world = buildWorld(stage.scene);

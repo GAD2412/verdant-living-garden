@@ -8,7 +8,7 @@ import { applyIrrigation } from './irrigation.js';
 import { growPlant, rainfall } from './growth.js';
 import { dailyEcology, accruePollination } from './ecology.js';
 import { offerOrders, expireOrders, openOrders } from './orders.js';
-import { ENERGY_MAX, say } from './garden.js';
+import { ENERGY_MAX, say, newGarden } from './garden.js';
 import { clamp, hash01 } from './rng.js';
 import { PLOT_TILES } from './layout.js';
 
@@ -31,6 +31,13 @@ export function buyUpgrade(state, id) {
 }
 
 // Runs one night. Returns a report the UI uses for the daily results panel.
+// A fresh campaign: the first order is already on the board at dawn of day 1.
+export function newGame(seed) {
+  const state = newGarden(seed);
+  offerOrders(state);
+  return state;
+}
+
 export function advanceDay(state) {
   const today = state.day;
   const wToday = weatherOf(state.seed, today);

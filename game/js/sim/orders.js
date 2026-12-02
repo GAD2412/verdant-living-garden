@@ -7,19 +7,19 @@ import { seasonOf, SEASONS } from './weather.js';
 
 // day offered, deadline day, customer, item, qty, minimum quality, coin reward, reputation reward, bonus seeds
 export const ORDER_BOOK = [
-  [1, 8, 'Mira the cook', 'radish', 4, 0.4, 24, 2, ['lettuce', 2]],
+  [1, 10, 'Mira the cook', 'radish', 4, 0.4, 24, 2, ['lettuce', 2]],
   [3, 12, 'Old Bram', 'lettuce', 4, 0.45, 38, 2, null],
-  [6, 14, 'Cottage tea room', 'tulip', 3, 0.5, 60, 3, ['rose', 1]],
-  [10, 18, 'Greengrocer Ilse', 'pea', 8, 0.45, 40, 2, null],
-  [13, 22, 'Pie festival', 'strawberry', 6, 0.55, 95, 4, ['pumpkin', 1]],
-  [16, 26, 'Hotel Lindenhof', 'tomato', 8, 0.5, 90, 3, null],
-  [20, 28, 'Lavender soap guild', 'lavender', 4, 0.55, 110, 4, ['moonpetal', 1]],
-  [24, 34, 'Sunrise bakery', 'sunflower', 3, 0.5, 80, 3, null],
-  [26, 36, 'Harvest market', 'pumpkin', 3, 0.5, 140, 5, ['emberGourd', 1]],
-  [30, 40, 'Orchard cooperative', 'apple', 10, 0.5, 120, 4, null],
-  [37, 44, 'Winter feast', 'cabbage', 3, 0.5, 90, 3, null],
-  [40, 47, 'Greenhouse club', 'rose', 4, 0.6, 180, 6, null],
-  [42, 47, 'Fern society', 'fern', 4, 0.55, 90, 3, null],
+  [4, 17, 'Cottage tea room', 'tulip', 3, 0.5, 60, 3, ['rose', 1]],
+  [8, 22, 'Greengrocer Ilse', 'pea', 8, 0.45, 40, 2, null],
+  [9, 42, 'Orchard cooperative', 'apple', 10, 0.5, 120, 4, null],
+  [11, 27, 'Pie festival', 'strawberry', 6, 0.55, 95, 4, ['pumpkin', 1]],
+  [14, 32, 'Hotel Lindenhof', 'tomato', 8, 0.5, 90, 3, null],
+  [18, 33, 'Lavender soap guild', 'lavender', 4, 0.55, 110, 4, ['moonpetal', 1]],
+  [22, 38, 'Sunrise bakery', 'sunflower', 3, 0.5, 80, 3, null],
+  [24, 44, 'Harvest market', 'pumpkin', 3, 0.5, 140, 5, ['emberGourd', 1]],
+  [30, 44, 'Winter feast', 'cabbage', 3, 0.5, 90, 3, null],
+  [32, 47, 'Botanical society', 'rose', 4, 0.55, 180, 5, null],
+  [34, 47, 'Fern society', 'fern', 4, 0.55, 90, 3, null],
 ];
 
 export function offerOrders(state) {
