@@ -62,3 +62,6 @@ export function stageOf(sp, p) {
 
 export const isBlooming = (sp, p) => !!sp.bloom && p >= sp.bloom[0] && p < sp.bloom[1] + (sp.bloom[1] >= 1 ? 1 : 0);
 export const EARLY_P = 0.8;
+
+// How deep the roots reach: 0 shallow (surface moisture only) .. 1 deep (draws on the stored deep moisture, up to its comfort level, when the surface dries).
+export const ROOT = { lettuce: 0.2, radish: 0.2, strawberry: 0.25, fern: 0.25, pea: 0.3, moonpetal: 0.2, carrot: 0.6, cabbage: 0.5, tulip: 0.45, rose: 0.7, tomato: 0.85, pumpkin: 0.8, emberGourd: 0.8, sunflower: 1, lavender: 1, apple: 1 };

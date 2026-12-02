@@ -14,6 +14,7 @@ const P = {
   spray: '<path d="M9 9h6v12H9zM10 9V6h4v3M14 6l4-2M18 8h2M18 11h2"/>',
   remove: '<path d="M6 6l12 12M18 6L6 18"/>',
   calendar: '<path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/>',
+  diary: '<path d="M6 3h11a2 2 0 0 1 2 2v16H8a2 2 0 0 1-2-2zM6 17h13M10 8h5M10 12h5"/>',
   herbarium: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM8 20a3 3 0 0 1-3-3M10 15c0-3 1.5-5 4-6-.5 3-1.5 5-4 6z"/>',
   market: '<path d="M4 9l1.5-5h13L20 9zM5 9v11h14V9M9 20v-6h6v6"/>',
   orders: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/>',

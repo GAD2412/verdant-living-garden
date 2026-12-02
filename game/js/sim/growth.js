@@ -1,7 +1,7 @@
 // Daily plant physiology. A plant's health is the minimum of how well each condition fits its species;
 // growth speed is health times the temperature fit; the reason for any shortfall is recorded so the herbarium can explain it.
 
-import { SPECIES, fit4, isBlooming } from './species.js';
+import { SPECIES, ROOT, fit4, isBlooming } from './species.js';
 import { tileTemp, tileNight } from './microclimate.js';
 import { clamp } from './rng.js';
 
@@ -87,3 +87,25 @@ export function rainfall(state, weather, micro) {
 }
 
 export { isBlooming };
+
+// Living soil: each night surface water soaks into the deep layer, and the deep layer wicks back up toward a drier surface.
+// Water only moves between the two layers (nothing is created); what the deep layer cannot hold stays on the surface.
+export function soakNight(state, micro) {
+  for (const k of Object.keys(state.tiles)) {
+    const t = state.tiles[k];
+    if (!t || !t.prep) continue;
+    const soak = Math.min(Math.max(0, t.m - 0.3) * 0.3, 1 - t.d);
+    t.m -= soak; t.d += soak;
+    const wick = Math.max(0, t.d - t.m) * 0.1;
+    t.m += wick; t.d -= wick;
+    t.d = Math.max(0, t.d - (t.mulch > 0 ? 0.008 : 0.016)); // slow deep evaporation
+  }
+}
+
+// Deep roots drink from the deep layer when the surface is below their comfort level (moved, not created).
+export function rootDraw(state, i) {
+  const t = state.tiles[i], sp = SPECIES[state.plants[i].sp];
+  const pull = Math.min(t.d * 0.8, Math.max(0, sp.moist[1] - t.m)) * (ROOT[state.plants[i].sp] ?? 0.4);
+  t.m += pull; t.d -= pull;
+  return pull;
+}

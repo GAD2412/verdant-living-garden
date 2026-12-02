@@ -274,6 +274,7 @@ export function createController(G) {
       else if (k === 'n') G.ui.endDay();
       else if (k === 'c') G.ui.openSheet('calendar');
       else if (k === 'j') G.ui.openSheet('herbarium');
+      else if (k === 'y') G.ui.openSheet('diary');
       else if (k === 'm') G.ui.openSheet('market');
       else if (k === 'o') G.ui.openSheet('orders');
       else if (k === 'u') G.ui.openSheet('upgrades');

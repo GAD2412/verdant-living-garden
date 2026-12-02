@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { SPECIES, SPECIES_IDS, stageOf } from '../sim/species.js';
 import { SEASONS, SEASON_DAYS, YEAR_DAYS, seasonOf, dayInSeason, weatherOf, forecastFor } from '../sim/weather.js';
 import { CAUSE_TEXT, conditions } from '../sim/growth.js';
+import { ROOT } from '../sim/species.js';
 import { ENERGY_MAX, harvestCount, harvestQuality } from '../sim/garden.js';
 import { openOrders, shownDay } from '../sim/game.js';
 import { FESTIVAL_DAY } from '../sim/game.js';
@@ -63,7 +64,7 @@ export function createHud(G) {
   }
 
   function renderMenu() {
-    const items = [['calendar', 'Garden Calendar', 'C'], ['herbarium', 'Living Herbarium', 'J'], ['market', 'Market', 'M'], ['orders', 'Orders', 'O'], ['upgrades', 'Upgrades', 'U'], ['overlay', 'Water overlay', 'G']];
+    const items = [['calendar', 'Garden Calendar', 'C'], ['herbarium', 'Living Herbarium', 'J'], ['diary', 'Garden Diary', 'Y'], ['market', 'Market', 'M'], ['orders', 'Orders', 'O'], ['upgrades', 'Upgrades', 'U'], ['overlay', 'Water overlay', 'G']];
     els.menu.innerHTML = items.map(([id, label, key]) => `<button data-menu="${id}" class="${id === 'overlay' && G.overlay ? 'on' : ''}" title="${label} (${key})">${icon(id === 'overlay' ? 'flow' : id, 24)}<span>${label.split(' ').pop()}</span><kbd>${key}</kbd></button>`).join('')
       + `<button data-menu="endday" class="endday" title="Rest and start the next day (N)">${icon('moon', 24)}<span>Next day</span><kbd>N</kbd></button>`;
   }
@@ -101,9 +102,9 @@ export function createHud(G) {
         const worst = Object.entries(c.fits).sort((a, b) => a[1] - b[1])[0];
         html += `<h4>${esc(sp.name)} <small>${esc(st.name)}${pl.p >= 1 ? ', ripe' : ''}</small></h4>
           <div class="fits">${Object.entries(c.fits).map(([k, v]) => `<div><span>${k}</span>${meter(v, fitClass(v))}</div>`).join('')}</div>
-          <p class="small">${worst[1] < 0.7 ? `Growth is held back: ${CAUSE_TEXT[worst[0]](c, sp)}.` : 'Growing well.'}${pl.pests > 0.2 ? ' Pests are feeding on it.' : ''}</p>`;
+          <p class="small">${worst[1] < 0.7 ? `Growth is held back: ${CAUSE_TEXT[worst[0]](c, sp)}.` : 'Growing well.'}${pl.pests > 0.2 ? ' Pests are feeding on it.' : ''} ${(ROOT[pl.sp] ?? 0.4) >= 0.7 ? 'Deep roots: it drinks from the deep soil.' : (ROOT[pl.sp] ?? 0.4) <= 0.3 ? 'Shallow roots: needs surface water.' : 'Medium roots.'}</p>`;
       } else if (t) {
-        html += `<h4>${t.prep ? 'Prepared bed' : 'Wild ground'}</h4><div class="fits"><div><span>moisture</span>${meter(t.m, 'water')}</div><div><span>nutrients</span>${meter(t.n, 'good')}</div><div><span>weeds</span>${meter(t.weeds, 'bad')}</div></div>`;
+        html += `<h4>${t.prep ? 'Prepared bed' : 'Wild ground'}</h4><div class="fits"><div><span>surface</span>${meter(t.m, 'water')}</div><div><span>deep</span>${meter(t.d ?? 0, 'water')}</div><div><span>nutrients</span>${meter(t.n, 'good')}</div><div><span>weeds</span>${meter(t.weeds, 'bad')}</div></div>`;
       } else html += `<h4>${KIND[i] === 'o' ? 'Orchard bed' : 'Path'}</h4>`;
       const c = h.check;
       html += `<p class="act ${c.ok ? 'ok' : 'no'}">${tool ? esc(tool.label) : ''}: ${c.look ? 'click to open its page' : c.ok ? (c.refill ? 'the gardener will refill the can first' : 'ready') : esc(c.reason ?? 'not now')}</p>`;

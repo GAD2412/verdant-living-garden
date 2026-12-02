@@ -7,6 +7,7 @@ import { forecast, openOrders, FESTIVAL_DAY } from '../sim/game.js';
 import { plan } from '../sim/irrigation.js';
 import { icon, weatherIcon } from './icons.js';
 import { harvestCount } from '../sim/garden.js';
+import { advice } from './sheetAdvice.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -57,6 +58,7 @@ export function calendar(G) {
   return {
     title: 'Garden Calendar', sub: 'Dashed days are estimates; tomorrow is exact.',
     body: `<div class="grid g2" style="grid-template-columns:1.7fr 1fr"><div>${seasons}</div><div class="grid">
+      <div class="card"><h3>Advice <span class="tag">today</span></h3><ul class="rows">${advice(s).map((a) => `<li><b>${esc(a.h)}</b><br>${esc(a.t)}</li>`).join('')}</ul></div>
       <div class="card"><h3>Ripening soon <span class="tag">forecast</span></h3>${ripeHtml}</div>
       <div class="card"><h3>Orders</h3><table class="t">${ord}</table></div>
       <div class="card"><h3>Hazards ahead</h3>${hz.length ? `<ul class="rows">${hz.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '<p class="muted small">No hazards expected this week.</p>'}</div>

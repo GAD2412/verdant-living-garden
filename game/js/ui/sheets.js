@@ -6,10 +6,11 @@ import { calendar } from './sheetCalendar.js';
 import { herbarium, herbariumActions } from './sheetHerbarium.js';
 import { market, orders, upgrades, shopActions } from './sheetMarket.js';
 import { day, festival, reportActions } from './sheetReports.js';
+import { diary, diaryActions } from './sheetDiary.js';
 
-const VIEWS = { calendar, herbarium, market, orders, upgrades, day, festival };
-const ACTIONS = { ...herbariumActions, ...shopActions, ...reportActions };
-const TABS = [['calendar', 'Calendar'], ['herbarium', 'Herbarium'], ['market', 'Market'], ['orders', 'Orders'], ['upgrades', 'Upgrades']];
+const VIEWS = { diary, calendar, herbarium, market, orders, upgrades, day, festival };
+const ACTIONS = { ...diaryActions, ...herbariumActions, ...shopActions, ...reportActions };
+const TABS = [['calendar', 'Calendar'], ['herbarium', 'Herbarium'], ['diary', 'Diary'], ['market', 'Market'], ['orders', 'Orders'], ['upgrades', 'Upgrades']];
 
 export function createSheets(G) {
   const el = document.getElementById('sheet');

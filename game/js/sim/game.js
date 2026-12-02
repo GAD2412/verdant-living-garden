@@ -5,7 +5,8 @@ import { SPECIES } from './species.js';
 import { weatherOf, seasonOf, SEASON_DAYS, YEAR_DAYS, reservoirRecharge, SEASONS } from './weather.js';
 import { computeMicro } from './microclimate.js';
 import { applyIrrigation } from './irrigation.js';
-import { growPlant, rainfall } from './growth.js';
+import { recordDay } from './diary.js';
+import { growPlant, rainfall, soakNight, rootDraw } from './growth.js';
 import { dailyEcology, accruePollination } from './ecology.js';
 import { offerOrders, expireOrders, openOrders } from './orders.js';
 import { ENERGY_MAX, say, newGarden } from './garden.js';
@@ -50,6 +51,7 @@ export function advanceDay(state) {
   const irr = applyIrrigation(state);
   report.water = irr.drawn;
   rainfall(state, wToday, micro);
+  soakNight(state, micro);
   const eco = dailyEcology(state, wToday);
   accruePollination(state, wToday, eco.bees);
   report.bees = eco.bees;
@@ -58,6 +60,7 @@ export function advanceDay(state) {
     const i = Number(k);
     const pl = state.plants[i];
     const wasRipe = pl.p >= 1;
+    rootDraw(state, i);
     const r = growPlant(state, micro, wToday, i);
     if (r.died) {
       report.died.push({ tile: i, sp: pl.sp, cause: pl.cause ?? (r.rotted ? 'overripe' : 'stress') });
@@ -71,6 +74,7 @@ export function advanceDay(state) {
       state.stats.bloomed[pl.sp] = (state.stats.bloomed[pl.sp] ?? 0) + 1;
     }
   }
+  recordDay(state, wToday);
   // Weeds creep back; mulch smothers them and slowly breaks down.
   for (const i of PLOT_TILES) {
     const t = state.tiles[i];
@@ -128,7 +132,7 @@ export function continueGarden(state) {
 
 // Cloned fast-forward: predicts what will ripen and which orders will be made. Estimates only (a player may change plans).
 export function forecast(state, days) {
-  const sim = JSON.parse(JSON.stringify(state));
+  const sim = JSON.parse(JSON.stringify({ ...state, diary: undefined })); // the forecast does not need the history
   const ripe = {};
   const reports = [];
   for (let d = 0; d < days; d++) {

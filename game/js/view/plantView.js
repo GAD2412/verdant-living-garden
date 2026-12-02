@@ -2,7 +2,7 @@
 // plant geometry follows progress/health/pests, soil colour follows moisture, tufts follow weeds, mulch and nets follow tiles.
 
 import * as THREE from 'three';
-import { SPECIES } from '../sim/species.js';
+import { SPECIES, ROOT } from '../sim/species.js';
 import { PLOT_TILES, xyOf, heightOf } from '../sim/layout.js';
 import { plantGeometry, wiltLevel, EMISSIVE } from './plants.js';
 import { vegMaterial } from './materials.js';
@@ -23,6 +23,11 @@ export function buildPlantView(world) {
   const netGeo = new THREE.BoxGeometry(0.92, 0.5, 0.92);
   const netMesh = new THREE.InstancedMesh(netGeo, new THREE.MeshStandardMaterial({ color: 0xf4f4ee, transparent: true, opacity: 0.28, roughness: 1, depthWrite: false }), PLOT_TILES.length);
   netMesh.count = 0; netMesh.renderOrder = 3; group.add(netMesh);
+  // soil cutaway (inspection mode only): a window on each bed's south edge showing deep water, surface water and root reach
+  const cutBox = new THREE.BoxGeometry(1, 1, 1);
+  const mkCut = (n, color) => { const m = new THREE.InstancedMesh(cutBox, new THREE.MeshBasicMaterial({ color }), n); m.count = 0; m.renderOrder = 4; m.frustumCulled = false; group.add(m); return m; };
+  const cut = { back: mkCut(PLOT_TILES.length, 0x4a3022), deep: mkCut(PLOT_TILES.length, 0xffffff), top: mkCut(PLOT_TILES.length, 0xffffff), root: mkCut(PLOT_TILES.length * 3, 0xfff6e0) };
+  const put = (mesh, k, x, y, z, w, h, d) => { m4.compose(p.set(x, y, z), q.identity(), s.set(w, h, d)); mesh.setMatrixAt(k, m4); };
   const view = { group, meshes, netMesh, overlay: false, flash: new Map() };
 
   view.sync = (state, time, dt) => {
@@ -47,7 +52,7 @@ export function buildPlantView(world) {
       e.mesh.position.set(x + 0.5, y0, y + 0.5);
       e.mesh.rotation.y = hash01(i, 3) * 6.28;
       const born = clamp((time - e.born) * 2.2, 0, 1);
-      e.mesh.scale.setScalar(jitter * pop * (0.4 + 0.6 * born) * (1 + flash * 0.1));
+      e.mesh.scale.setScalar(1.18 * jitter * pop * (0.4 + 0.6 * born) * (1 + flash * 0.1));
       if (flash > 0) view.flash.set(i, Math.max(0, flash - dt * 3));
     }
     for (const [i, e] of meshes) if (!seen.has(i)) { group.remove(e.mesh); meshes.delete(i); }
@@ -75,6 +80,26 @@ export function buildPlantView(world) {
     world.mulchMesh.count = mulch; world.mulchMesh.instanceMatrix.needsUpdate = true;
     netMesh.count = nets; netMesh.instanceMatrix.needsUpdate = true;
     world.soil.instanceColor.needsUpdate = true;
+    // cutaway windows
+    let nb = 0, nr = 0;
+    if (view.overlay) PLOT_TILES.forEach((tile) => {
+      const t = state.tiles[tile]; if (!t || !t.prep) return;
+      const [x, y] = xyOf(tile), top = heightOf(y) + 0.1, H = 0.55, z = y + 1.02, cx = x + 0.5;
+      put(cut.back, nb, cx, top + H / 2, z, 0.92, H, 0.03);
+      put(cut.deep, nb, cx, top + (H * 0.8 * clamp(t.d, 0, 1)) / 2, z + 0.012, 0.88, Math.max(0.004, H * 0.8 * clamp(t.d, 0, 1)), 0.03);
+      const sh = Math.max(0.01, H * 0.22 * clamp(t.m, 0, 1));
+      put(cut.top, nb, cx, top + H - sh / 2, z + 0.012, 0.88, sh, 0.03);
+      const pl = state.plants[tile];
+      if (pl) for (let k = 0; k < 3; k++) { const reach = (ROOT[pl.sp] ?? 0.4) * (0.35 + 0.65 * Math.min(1, pl.p * 2)); const len = H * (0.25 + 0.65 * reach) * (k === 1 ? 1 : 0.6); put(cut.root, nr++, cx + (k - 1) * 0.2, top + H - len / 2 - 0.02, z + 0.025, 0.05, len, 0.04); }
+      // colour = condition: deep layer tan (dry) to deep blue (full); surface strip orange (dry), cyan (comfortable), violet (waterlogged for this crop)
+      const sp = pl && SPECIES[pl.sp];
+      c.set(0xd8a860).lerp(new THREE.Color(0x2a78c8), clamp(t.d * 1.25, 0, 1)); cut.deep.setColorAt(nb, c);
+      c.set(sp && t.m < sp.moist[0] ? 0xf08a30 : sp && t.m > sp.moist[3] ? 0x9a5ad0 : 0x5fd0e8); cut.top.setColorAt(nb, c);
+      nb++;
+    });
+    if (nb) { cut.deep.instanceColor.needsUpdate = true; cut.top.instanceColor.needsUpdate = true; }
+    for (const k of ['back', 'deep', 'top']) { cut[k].count = nb; cut[k].instanceMatrix.needsUpdate = true; }
+    cut.root.count = nr; cut.root.instanceMatrix.needsUpdate = true;
   };
   return view;
 }

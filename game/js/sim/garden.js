@@ -13,13 +13,13 @@ export function newGarden(seed = 7) {
   const tiles = new Array(W * H);
   for (let i = 0; i < W * H; i++) {
     tiles[i] = isPlotKind(KIND[i]) || KIND[i] === 'o'
-      ? { m: 0.18 + hash01(seed, i, 1) * 0.1, n: 0.25 + hash01(seed, i, 2) * 0.2, prep: false, weeds: 0.6 + hash01(seed, i, 3) * 0.4, mulch: 0, net: false, spray: 0 }
+      ? { m: 0.18 + hash01(seed, i, 1) * 0.1, d: 0.2 + hash01(seed, i, 4) * 0.1, n: 0.25 + hash01(seed, i, 2) * 0.2, prep: false, weeds: 0.6 + hash01(seed, i, 3) * 0.4, mulch: 0, net: false, spray: 0 }
       : null;
   }
   // The inherited garden: a few beds beside the cottage are already dug so the first day has something to do.
   for (const [x, y] of [[8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [13, 4], [12, 4]]) {
     const t = tiles[idx(x, y)];
-    t.prep = true; t.weeds = 0; t.n = 0.5; t.m = 0.4;
+    t.prep = true; t.weeds = 0; t.n = 0.5; t.m = 0.4; t.d = 0.3;
   }
   return {
     seed, day: 1, money: 140, rep: 0, energy: ENERGY_MAX,

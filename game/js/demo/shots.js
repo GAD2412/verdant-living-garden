@@ -9,9 +9,10 @@ import { SPECIES, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
 
 const SCENES = {
-  garden: { day: 33, zoom: 2.6, crop: 'dense', tool: 'water', act: 'water' },
+  garden: { day: 24, zoom: 2.6, crop: 'dense', tool: 'water', act: 'water' },
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
-  planner: { day: 20, zoom: 1.5, tool: 'hand', overlay: true, gate: 'c' },
+  diary: { day: 33, zoom: 2.4, crop: 'dense', tool: 'hand', sheet: 'diary', bed: ['tomato', 'pumpkin', 'strawberry', 'sunflower'] },
+  planner: { day: 20, zoom: 2.4, crop: 'dense', tool: 'hand', overlay: true, gate: 'c' },
   festival: { day: 49, zoom: 1.85, at: [27.2, 20.2], tool: 'hand', sheet: 'festival' },
 };
 
@@ -44,7 +45,16 @@ export function installShots(G, { derive, sheets, hud, control }) {
   if (scene.overlay) G.ui.toggleOverlay();
   G.stage.zoomGoal = G.stage.zoom = scene.zoom;
   if (scene.gate) { const g = GATES.find((q) => q.id === scene.gate); control.setHover(idx(g.x, g.y)); } // the controller derives the real preview
-  if (scene.sheet) sheets.open(scene.sheet);
+  if (scene.sheet) {
+    // the diary opens on the bed of the wanted crop that has the longest recorded history
+    let arg;
+    if (scene.bed) {
+      const run = {}; // bed -> days a wanted crop stood in it
+      for (const e of s.diary) for (const [k, b] of Object.entries(e.beds)) if (scene.bed.includes(b.sp)) run[k] = (run[k] ?? 0) + 1;
+      arg = Number(Object.entries(run).sort((a, b) => b[1] - a[1])[0]?.[0]);
+    }
+    sheets.open(scene.sheet, arg);
+  }
   hud.render();
 
   if (scene.act && target != null) {
