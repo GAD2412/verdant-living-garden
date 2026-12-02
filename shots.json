@@ -1,0 +1,6 @@
+[
+  { "name": "1-living-garden.jpg", "query": "?shot=garden&seed=7" },
+  { "name": "2-rare-bloom.jpg", "query": "?shot=bloom&seed=11" },
+  { "name": "3-garden-planner.jpg", "query": "?shot=planner&seed=7" },
+  { "name": "4-grand-bloom.jpg", "query": "?shot=festival&seed=11" }
+]
