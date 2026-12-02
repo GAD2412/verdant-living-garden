@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { SPECIES, ROOT } from '../sim/species.js';
+import { produce } from '../ui/itemIcons.js';
 import { PLOT_TILES, xyOf, heightOf } from '../sim/layout.js';
 import { plantGeometry, wiltLevel, EMISSIVE } from './plants.js';
 import { vegMaterial } from './materials.js';
@@ -30,6 +31,9 @@ export function buildPlantView(world) {
   const mkCut = (n, color) => { const m = new THREE.InstancedMesh(cutBox, new THREE.MeshBasicMaterial({ color }), n); m.count = 0; m.renderOrder = 4; m.frustumCulled = false; group.add(m); return m; };
   const cut = { back: mkCut(PLOT_TILES.length, 0x4a3022), deep: mkCut(PLOT_TILES.length, 0xffffff), top: mkCut(PLOT_TILES.length, 0xffffff), root: mkCut(PLOT_TILES.length * 3, 0xfff6e0) };
   const put = (mesh, k, x, y, z, w, h, d) => { m4.compose(p.set(x, y, z), q.identity(), s.set(w, h, d)); mesh.setMatrixAt(k, m4); };
+  // "ripe" markers: the real produce icon bobbing over every plant that is ready to pick (reads the plant's progress, changes nothing)
+  const ripeTex = new Map(), ripe = new Map();
+  const texFor = (id) => { if (!ripeTex.has(id)) { const t = new THREE.TextureLoader().load(produce(id)); t.colorSpace = THREE.SRGBColorSpace; ripeTex.set(id, t); } return ripeTex.get(id); };
   const view = { group, meshes, netMesh, overlay: false, flash: new Map() };
 
   view.sync = (state, time, dt) => {
@@ -56,6 +60,15 @@ export function buildPlantView(world) {
       const born = clamp((time - e.born) * 2.2, 0, 1);
       e.mesh.scale.setScalar((VIS[pl.sp] ?? 1.3) * jitter * pop * (0.4 + 0.6 * born) * (1 + flash * 0.1));
       if (flash > 0) view.flash.set(i, Math.max(0, flash - dt * 3));
+    }
+    for (const [i, sprite] of ripe) if (!state.plants[i] || state.plants[i].p < 1) { group.remove(sprite); sprite.material.dispose(); ripe.delete(i); }
+    for (const k of Object.keys(state.plants)) {
+      const i = Number(k), pl = state.plants[i];
+      if (pl.p < 1 || SPECIES[pl.sp].kind === 'tree') continue;
+      let sprite = ripe.get(i);
+      if (!sprite) { sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texFor(pl.sp), depthTest: false, transparent: true })); sprite.renderOrder = 6; group.add(sprite); ripe.set(i, sprite); }
+      const [x, y] = xyOf(i);
+      sprite.scale.setScalar(0.62); sprite.position.set(x + 0.5, heightOf(y) + 1.15 + Math.sin(time * 3 + i) * 0.06, y + 0.5);
     }
     for (const [i, e] of meshes) if (!seen.has(i)) { group.remove(e.mesh); meshes.delete(i); }
     // soil, tufts, mulch, nets
