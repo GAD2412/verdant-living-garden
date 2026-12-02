@@ -38,7 +38,7 @@ export function growPlant(state, micro, weather, i) {
   let worst = 'water', worstV = c.fits.water;
   for (const k of ['light', 'heat', 'soil']) if (c.fits[k] < worstV) { worst = k; worstV = c.fits[k]; }
   const night = tileNight(micro, i, weather);
-  const frostHit = night < sp.temp[0] + 1 && !micro[i].safe && !(t.cover);
+  const frostHit = night < Math.min(sp.temp[0] + 1, 2) && !micro[i].safe && !(t.cover); // tender crops go at a light frost, never at a merely cool night
   const waterlog = t.m > sp.moist[3];
   let health = clamp(worstV - c.weedPenalty - pl.pests * 0.35, 0, 1);
   const events = [];
