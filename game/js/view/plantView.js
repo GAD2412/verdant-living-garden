@@ -8,7 +8,8 @@ import { plantGeometry, wiltLevel, EMISSIVE } from './plants.js';
 import { vegMaterial } from './materials.js';
 import { hash01, clamp } from '../sim/rng.js';
 
-const DRY = new THREE.Color(0.52, 0.4, 0.27), WET = new THREE.Color(0.17, 0.11, 0.075), WEEDY = new THREE.Color(0.3, 0.38, 0.15);
+// Colour(r,g,b) is linear: the palette is given as sRGB hex so soil is the warm brown it looks like on screen
+const DRY = new THREE.Color(0x8a5a38), WET = new THREE.Color(0x3b271c), WEEDY = new THREE.Color(0x6b6f36);
 const OVER_DRY = new THREE.Color(0.9, 0.62, 0.28), OVER_WET = new THREE.Color(0.1, 0.38, 0.85);
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
 const UP = new THREE.Vector3(0, 1, 0);

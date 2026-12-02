@@ -6,7 +6,7 @@ import { W, H, KIND, PLOT_TILES, isPlotKind, idx } from './layout.js';
 import { hash01 } from './rng.js';
 
 export const CAN_CAP = 12;
-export const ENERGY_MAX = 40;
+export const ENERGY_MAX = 64;
 export const CAP_UNITS = 4; // can/channel water units that raise one tile's moisture from 0 to 1
 
 export function newGarden(seed = 7) {
@@ -22,7 +22,7 @@ export function newGarden(seed = 7) {
     t.prep = true; t.weeds = 0; t.n = 0.5; t.m = 0.4;
   }
   return {
-    seed, day: 1, money: 90, rep: 0, energy: ENERGY_MAX,
+    seed, day: 1, money: 140, rep: 0, energy: ENERGY_MAX,
     can: { water: CAN_CAP, cap: CAN_CAP },
     reservoir: { level: 70, cap: 120 },
     gates: { A: 1, b: 1, c: 1, d: 1, e: 1, f: 1 },

@@ -1,6 +1,7 @@
 // The compact permanent HUD (season almanac, purse, objective, dock) and the contextual hover card.
 // Everything is rendered from simulation state; clicks are delegated back to the controller.
 
+import { seedPacket, produce } from './itemIcons.js';
 import * as THREE from 'three';
 import { SPECIES, SPECIES_IDS, stageOf } from '../sim/species.js';
 import { SEASONS, SEASON_DAYS, YEAR_DAYS, seasonOf, dayInSeason, weatherOf, forecastFor } from '../sim/weather.js';
@@ -71,9 +72,9 @@ export function createHud(G) {
     els.tools.innerHTML = TOOLS.map((t) => `<button data-tool="${t.id}" class="${G.tool === t.id ? 'on' : ''}" title="${esc(t.label)}: ${esc(t.hint)}">${icon(t.id, 26)}<span>${t.label}</span><kbd>${t.key}</kbd></button>`).join('');
     const have = SPECIES_IDS.filter((id) => (s.seeds[id] ?? 0) > 0);
     if (!have.includes(G.seed)) G.seed = have[0] ?? null; // a seed is always in hand while any remain
-    els.seeds.innerHTML = `<h3>Seeds <kbd>Tab</kbd> <em>${G.seed ? esc(SPECIES[G.seed].name) : ''}</em></h3><div class="chips">${have.length ? have.map((id) => `<button data-seed="${id}" class="chip ${G.seed === id ? 'on' : ''}" title="${esc(SPECIES[id].name)}: ${esc(SPECIES[id].season)}"><img alt="" src="${G.portraits.portrait(id, 0.5)}"><b>${s.seeds[id]}</b></button>`).join('') : '<em>No seeds: visit the market (M)</em>'}</div>`;
+    els.seeds.innerHTML = `<h3>Seeds <kbd>Tab</kbd> <em>${G.seed ? esc(SPECIES[G.seed].name) : ''}</em></h3><div class="chips">${have.length ? have.map((id) => `<button data-seed="${id}" class="chip ${G.seed === id ? 'on' : ''}" title="${esc(SPECIES[id].name)}: ${esc(SPECIES[id].season)}"><img alt="" src="${seedPacket(id)}"><b>${s.seeds[id]}</b></button>`).join('') : '<em>No seeds: visit the market (M)</em>'}</div>`;
     const crops = Object.keys(s.harvest).filter((id) => harvestCount(s, id) > 0);
-    els.basket.innerHTML = `<h3>Basket</h3><div class="chips">${crops.length ? crops.map((id) => `<button data-crop="${id}" class="chip" title="${esc(SPECIES[id].name)}: quality ${pct(harvestQuality(s, id))}%"><img alt="" src="${G.portraits.portrait(id, 1)}"><b>${harvestCount(s, id)}</b></button>`).join('') : '<em>Nothing harvested yet</em>'}</div>`;
+    els.basket.innerHTML = `<h3>Basket</h3><div class="chips">${crops.length ? crops.map((id) => `<button data-crop="${id}" class="chip" title="${esc(SPECIES[id].name)}: quality ${pct(harvestQuality(s, id))}%"><img alt="" src="${produce(id)}"><b>${harvestCount(s, id)}</b></button>`).join('') : '<em>Nothing harvested yet</em>'}</div>`;
   }
 
   function render() {
@@ -129,7 +130,7 @@ export function createHud(G) {
     const r = G.stage.renderer.domElement.getBoundingClientRect();
     const x = r.left + (v.x * 0.5 + 0.5) * r.width, y = r.top + (-v.y * 0.5 + 0.5) * r.height;
     const b = els.basket.getBoundingClientRect();
-    const d = document.createElement('img'); d.className = 'fly'; d.src = G.portraits.portrait(spId, 1); d.alt = '';
+    const d = document.createElement('img'); d.className = 'fly'; d.src = produce(spId); d.alt = '';
     d.style.left = x + 'px'; d.style.top = y + 'px'; document.body.appendChild(d);
     const dx = b.left + 50 - x, dy = b.top + 30 - y;
     d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${dx * 0.5}px), calc(-50% + ${dy * 0.5 - 70}px)) scale(1.15)`, opacity: 1, offset: 0.45 }, { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.45)`, opacity: 0.9 }], { duration: 750, easing: 'ease-in-out' }).onfinish = () => { d.remove(); els.basket.classList.add('pulse'); setTimeout(() => els.basket.classList.remove('pulse'), 300); G.changed(); };

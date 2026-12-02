@@ -3,7 +3,7 @@
 
 import * as THREE from 'three';
 
-const _c = new THREE.Color();
+const _c = new THREE.Color(), TAUL = Math.PI * 2;
 export const col = (hex) => new THREE.Color(hex);
 
 export class GeoBuilder {
@@ -43,35 +43,42 @@ export class GeoBuilder {
   }
 
   // A curved leaf blade from origin o. yaw about Y, pitch up from horizontal, droop bends the tip downward,
-  // wave ripples the margin, fold creases it along the midrib.
-  leaf(o, yaw, pitch, len, wid, droop, cBase, cTip, { wave = 0, fold = 0.2, pointy = 1, seg = 5 } = {}) {
+  // wave ripples the margin, fold creases it along the midrib. `shape` picks the outline: oval (default), round,
+  // lance (narrow, long), lobed (pumpkin/oak) or serrate (toothed edge); `lobes` counts the lobes or teeth.
+  // Five points across the blade, the rim darker and the midrib lighter, so a leaf reads as a leaf and not a spike.
+  leaf(o, yaw, pitch, len, wid, droop, cBase, cTip, { wave = 0, fold = 0.2, pointy = 1, seg = 6, shape = 'oval', lobes = 5 } = {}) {
     const base = this.n;
     const dir = new THREE.Vector3(Math.cos(yaw), 0, Math.sin(yaw));
     const side = new THREE.Vector3(-Math.sin(yaw), 0, Math.cos(yaw));
-    const rows = seg + 1;
+    const rows = seg + 1, mid = new THREE.Vector3().copy(o);
     for (let i = 0; i < rows; i++) {
       const f = i / seg;
-      const ang = pitch - droop * f * f * 1.6;
-      // integrate the midrib so a bend stays smooth
-      const mid = new THREE.Vector3().copy(o);
-      for (let k = 1; k <= i; k++) {
-        const a2 = pitch - droop * (k / seg) * (k / seg) * 1.6;
+      if (i > 0) {
+        const a2 = pitch - droop * f * f * 1.6;
         mid.addScaledVector(dir, Math.cos(a2) * len / seg);
         mid.y += Math.sin(a2) * len / seg;
       }
-      const w = wid * Math.sin(Math.PI * Math.pow(f, 0.7 / pointy + 0.1)) * (f < 0.05 ? f / 0.05 : 1) + 0.002;
+      let w;
+      if (shape === 'round') w = Math.sin(Math.PI * Math.pow(f, 0.5)) ;
+      else if (shape === 'lance') w = Math.sin(Math.PI * Math.pow(f, 0.85)) * (1 - 0.3 * f);
+      else w = Math.sin(Math.PI * Math.pow(f, 0.7 / pointy + 0.1));
+      if (shape === 'lobed') w *= 0.72 + 0.28 * Math.cos(f * TAUL * lobes * 0.5);
+      w = w * wid * (f < 0.05 ? f / 0.05 : 1) + 0.002;
       _c.copy(cBase).lerp(cTip, f);
-      for (const sgn of [-1, 0, 1]) {
-        const off = sgn * w;
-        const lift = (sgn === 0 ? 0 : fold * Math.abs(off)) + (sgn !== 0 ? Math.sin(f * 11 + sgn) * wave * Math.abs(off) : 0);
-        const p = mid.clone().addScaledVector(side, off);
+      for (let j = -2; j <= 2; j++) {
+        const t = j / 2, off = t * w;
+        let rim = 1;
+        if (shape === 'serrate' && j !== 0) rim = 1 + 0.18 * (Math.sin(f * TAUL * lobes) > 0 ? 1 : -1) * Math.abs(t);
+        const lift = fold * Math.abs(off) * 0.9 + (j !== 0 ? Math.sin(f * 11 + j) * wave * Math.abs(off) * 0.5 : 0);
+        const p = mid.clone().addScaledVector(side, off * rim);
         p.y += lift;
-        this._vert(p.x, p.y, p.z, sgn === 0 ? _c.clone().multiplyScalar(0.92) : _c);
+        const shade = j === 0 ? 1.1 : Math.abs(j) === 2 ? 0.8 : 0.95;
+        this._vert(p.x, p.y, p.z, _c.clone().multiplyScalar(shade));
       }
     }
-    for (let i = 0; i < rows - 1; i++) {
-      const a = base + i * 3, b = a + 3;
-      this.idx.push(a, b, a + 1, a + 1, b, b + 1, a + 1, b + 1, a + 2, a + 2, b + 1, b + 2);
+    for (let i = 0; i < rows - 1; i++) for (let j = 0; j < 4; j++) {
+      const a = base + i * 5 + j, b = a + 5;
+      this.idx.push(a, b, a + 1, a + 1, b, b + 1);
     }
     return this;
   }

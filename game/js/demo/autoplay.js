@@ -62,7 +62,7 @@ export function sow(s) {
   const w = weatherOf(s.seed, s.day), season = seasonOf(s.day), taken = {};
   const picks = SEASON_PICKS[season];
   const micro = computeMicro(s), sunny = (a, b) => micro[b].light - micro[a].light;
-  const beds = season === 3 ? [...OF_KIND('g'), ...OF_KIND('k')] : [...OF_KIND('o').sort(sunny), ...BEDS.filter((b) => micro[b].light > 0.75), ...OF_KIND('g'), ...OF_KIND('k')];
+  const beds = season === 3 ? [...OF_KIND('g'), ...OF_KIND('k')] : [...OF_KIND('o').sort(sunny), ...BEDS.filter((b) => micro[b].light > 0.25), ...OF_KIND('g'), ...OF_KIND('k')];
   for (const i of beds) {
     if (s.energy <= RESERVE || s.plants[i]) continue;
     const kind = KIND[i], sp = pickSpecies(s, w, kind, kind === 'g' ? SEASON_PICKS[3] : picks, taken);
@@ -98,7 +98,7 @@ export function trade(s) {
 export function playDay(s) {
   trade(s); tend(s); sow(s); trade(s);
   const report = advanceDay(s);
-  s.energy = Math.max(s.energy, 40);
+  s.energy = Math.max(s.energy, 64);
   return report;
 }
 

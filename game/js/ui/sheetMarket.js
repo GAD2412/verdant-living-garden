@@ -1,5 +1,6 @@
 // Market, Orders and Upgrades sheets. Every button maps to one sim action; prices shown are the ones the sim charges.
 
+import { seedPacket } from './itemIcons.js';
 import { SPECIES, SHOP_SEEDS } from '../sim/species.js';
 import { SHOP } from '../sim/actions.js';
 import * as A from '../sim/actions.js';
@@ -15,7 +16,7 @@ export function market(G) {
   const s = G.state, now = SEASONS[seasonOf(s.day)];
   const seeds = SHOP_SEEDS.map((id) => {
     const sp = SPECIES[id], cost = sp.seed * 3;
-    return `<div class="card"><img src="${G.portraits.portrait(id, 1)}" alt="" width="64" height="64" style="float:left;margin-right:8px"><b>${esc(sp.name)}</b><div class="small muted">${esc(sp.season)}</div><div class="small">Have ${s.seeds[id] ?? 0} · sells ${sp.price}</div><button class="btn" data-act="buyseed|${id}" ${s.money < cost ? 'disabled' : ''}>3 seeds · ${cost}</button></div>`;
+    return `<div class="card"><img src="${seedPacket(id)}" alt="" width="64" height="64" style="float:left;margin-right:8px"><b>${esc(sp.name)}</b><div class="small muted">${esc(sp.season)}</div><div class="small">Have ${s.seeds[id] ?? 0} · sells ${sp.price}</div><button class="btn" data-act="buyseed|${id}" ${s.money < cost ? 'disabled' : ''}>3 seeds · ${cost}</button></div>`;
   }).join('');
   const supplies = [['compost', 'Compost', 'Restores bed nutrients.'], ['mulch', 'Mulch', 'Cuts evaporation and weeds.'], ['net', 'Netting', 'Blocks pests, dims light 6%.'], ['soap', 'Soap spray', 'Cures aphids on a bed.']]
     .map(([k, n, t]) => `<div class="card"><b>${n}</b> <span class="muted small">have ${s.supplies[k] ?? 0}</span><div class="small muted">${t}</div><button class="btn" data-act="buysupply|${k}" ${s.money < SHOP[k].cost ? 'disabled' : ''}>1 · ${SHOP[k].cost}</button></div>`).join('');

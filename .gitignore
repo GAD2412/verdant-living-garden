@@ -3,3 +3,5 @@ out/
 tools/node_modules/
 shots-raw/
 .DS_Store
+tools/node_modules
+shots-raw

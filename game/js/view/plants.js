@@ -34,12 +34,12 @@ class Ctx {
   rnd(a = 0, b = 1) { return a + (b - a) * this.r(); }
   c(hex) { return tint(col(hex), this.wilt); }
   // Rosette of leaves around the origin; used by many species.
-  rosette({ n, len, wid, pitch, droop = 0.5, base, tip, wave = 0, y0 = 0.01, spread = 0, fold = 0.2 }) {
+  rosette({ n, len, wid, pitch, droop = 0.5, base, tip, wave = 0, y0 = 0.01, spread = 0, fold = 0.2, shape = 'oval' }) {
     const b = this.b, cb = this.c(base), ct = this.c(tip);
     for (let i = 0; i < n; i++) {
       const yaw = (i / n) * TAU + this.rnd(-0.25, 0.25) + this.v * 0.9;
       const k = 0.85 + 0.3 * this.r();
-      b.leaf(V(Math.cos(yaw) * spread, y0, Math.sin(yaw) * spread), yaw, pitch + this.rnd(-0.12, 0.12), len * k, wid * k, droop + this.droop, cb, ct, { wave, fold });
+      b.leaf(V(Math.cos(yaw) * spread, y0, Math.sin(yaw) * spread), yaw, pitch + this.rnd(-0.12, 0.12), len * k, wid * k, droop + this.droop, cb, ct, { wave, fold, shape });
     }
   }
   // Two seed leaves for the sprout stage.
@@ -82,7 +82,7 @@ const BUILDERS = {
     if (p < 0.06) return c.seedMound();
     if (p < 0.2) return c.cotyledons(0x6fbf48, 0.08);
     const g = ramp(p, 0.15, 0.8);
-    c.rosette({ n: 6, len: 0.16 + 0.2 * g, wid: 0.07, pitch: 0.75, droop: 0.7, base: 0x3a7a36, tip: 0x7bc04e, wave: 1.1, y0: 0.04 });
+    c.rosette({ n: 6, len: 0.2 + 0.2 * g, wid: 0.11, pitch: 0.6, droop: 0.8, base: 0x3a7a36, tip: 0x7bc04e, wave: 1.1, y0: 0.04, shape: 'round' });
     const root = ramp(p, 0.3, 1);
     b.ball(V(0, 0.05 * root + 0.03, 0), 0.06 * root + 0.01, 0.055 * root + 0.01, 0.06 * root + 0.01, col(0xe2335a), col(0xc02049), { w: 8, h: 5 });
     if (root > 0.4) b.tube([V(0, 0.0, 0), V(0, -0.02, 0)], 0.008, 0.002, col(0xf4eee4));
@@ -96,7 +96,7 @@ const BUILDERS = {
     const layers = 3;
     for (let l = 0; l < layers; l++) {
       const f = l / layers;
-      c.rosette({ n: 6 + l, len: (0.22 + 0.12 * g) * (1 - f * 0.45), wid: 0.1 * (1 - f * 0.25), pitch: 0.3 + f * 0.8, droop: 0.9 - f * 0.55, base: 0x6aae42 + (l % 2) * 0x0a1005, tip: 0xb8e57c, wave: 2.2, y0: 0.03 + f * 0.05 * g, fold: 0.5 });
+      c.rosette({ n: 6 + l, len: (0.22 + 0.12 * g) * (1 - f * 0.45), wid: 0.17 * (1 - f * 0.25), pitch: 0.3 + f * 0.7, droop: 0.9 - f * 0.55, base: 0x7cc04a + (l % 2) * 0x0a1005, tip: 0xc8f08a, wave: 3.4, y0: 0.03 + f * 0.05 * g, fold: 0.5, shape: 'round' });
     }
     c.aphids(0, 0.12, 0, 0.13);
   },
@@ -105,8 +105,8 @@ const BUILDERS = {
     if (p < 0.06) return c.seedMound();
     if (p < 0.2) return c.cotyledons(0x5ea67a, 0.09);
     const g = ramp(p, 0.15, 0.7);
-    c.rosette({ n: 6, len: 0.2 + 0.2 * g, wid: 0.15 + 0.05 * g, pitch: 0.35, droop: 0.9, base: 0x4a8a62, tip: 0x93c49a, wave: 1.6, y0: 0.03, fold: 0.4 });
-    c.rosette({ n: 5, len: 0.16 + 0.12 * g, wid: 0.13, pitch: 0.95, droop: 0.2, base: 0x6aa876, tip: 0xa8d4a8, wave: 0.6, y0: 0.06, fold: 0.3 });
+    c.rosette({ n: 6, len: 0.2 + 0.2 * g, wid: 0.22 + 0.06 * g, pitch: 0.35, droop: 0.9, base: 0x4a8a62, tip: 0x93c49a, wave: 1.6, y0: 0.03, fold: 0.4, shape: 'round' });
+    c.rosette({ n: 5, len: 0.16 + 0.12 * g, wid: 0.17, pitch: 0.95, droop: 0.2, base: 0x6aa876, tip: 0xa8d4a8, wave: 0.6, y0: 0.06, fold: 0.3, shape: 'round' });
     const head = ramp(p, 0.35, 1);
     b.ball(V(0, 0.07 + 0.09 * head, 0), 0.04 + 0.12 * head, 0.04 + 0.11 * head, 0.04 + 0.12 * head, col(0xb7e0a8), col(0x85b883), { w: 9, h: 6, bump: 0.05 });
     c.aphids(0, 0.15, 0, 0.18);
@@ -125,13 +125,13 @@ const BUILDERS = {
       const f = (i + 1) / (nodes + 1), pt = stem[Math.min(stem.length - 1, Math.round(f * (stem.length - 1)))];
       const yaw = i * 2.4 + c.v;
       const L = (0.16 + 0.1 * Math.sin(f * PI)) * (0.5 + 0.5 * g);
-      for (let k = 0; k < 3; k++) b.leaf(pt.clone().add(V(Math.cos(yaw) * k * 0.04, 0.01 * k, Math.sin(yaw) * k * 0.04)), yaw + (k - 1) * 0.5, 0.35, L * (1 - k * 0.2), 0.05, 0.7 + c.droop, c.c(0x3f7a30), c.c(0x74b248), { wave: 1.6, fold: 0.3 });
+      for (let k = 0; k < 3; k++) b.leaf(pt.clone().add(V(Math.cos(yaw) * k * 0.04, 0.01 * k, Math.sin(yaw) * k * 0.04)), yaw + (k - 1) * 0.5, 0.35, L * (1 - k * 0.2), 0.08, 0.7 + c.droop, c.c(0x3f7a30), c.c(0x74b248), { wave: 1.6, fold: 0.3, shape: 'serrate', lobes: 6 });
       if (c.openT > 0 && c.petalFade > 0 && i % 2 === 0 && f > 0.35) {
         const fp = pt.clone().add(V(Math.cos(yaw) * 0.1, -0.02, Math.sin(yaw) * 0.1));
         for (let k = 0; k < 5; k++) b.petal(fp, yaw + k * TAU / 5, 0.7 - 0.5 * c.openT, 0.04 * c.openT * c.petalFade + 0.005, 0.014, 0.2, col(0xf7d23a), col(0xffeb7a));
       }
-      if (c.fruitT > 0 && f > 0.25 && i % 2 === 1) {
-        const ripe = ramp(c.p, 0.85, 1), r = 0.02 + 0.045 * c.fruitT;
+      if (c.fruitT > 0 && f > 0.25 && i % 2 !== 0 || f > 0.5) {
+        const ripe = ramp(c.p, 0.85, 1), r = 0.025 + 0.06 * c.fruitT;
         const fc = col(0x80b244).lerp(col(0xdc3a2c), ripe);
         const fpos = pt.clone().add(V(Math.cos(yaw) * 0.09, -0.07 - r * 0.5, Math.sin(yaw) * 0.09));
         b.tube([pt, pt.clone().lerp(fpos, 0.7)], 0.005, 0.004, c.c(0x4a7a2e));
@@ -150,7 +150,7 @@ const BUILDERS = {
       const yaw = (i / 7) * TAU + c.rnd(-0.2, 0.2) + c.v, h0 = 0.05 + 0.04 * g, L = 0.12 + 0.1 * g;
       const tip = V(Math.cos(yaw) * L * 0.7, h0 + 0.05, Math.sin(yaw) * L * 0.7);
       b.tube([V(0, 0.02, 0), V(Math.cos(yaw) * L * 0.4, h0 + 0.04, Math.sin(yaw) * L * 0.4), tip], 0.006, 0.004, c.c(0x5a8a32), c.c(0x5a8a32), 4);
-      for (let k = -1; k <= 1; k++) b.leaf(tip.clone(), yaw + k * 0.8, 0.35 - Math.abs(k) * 0.1, 0.1 + 0.06 * g, 0.045, 0.4 + c.droop, c.c(0x3b8a3f), c.c(0x6cc059), { wave: 1.2, fold: 0.4 });
+      for (let k = -1; k <= 1; k++) b.leaf(tip.clone(), yaw + k * 0.8, 0.35 - Math.abs(k) * 0.1, 0.11 + 0.07 * g, 0.06, 0.4 + c.droop, c.c(0x3b8a3f), c.c(0x6cc059), { wave: 1.2, fold: 0.4, shape: 'serrate', lobes: 5 });
     }
     const blooms = 5;
     for (let i = 0; i < blooms; i++) {
@@ -161,7 +161,7 @@ const BUILDERS = {
         b.ball(pos.clone().add(V(0, 0.005, 0)), 0.011, 0.01, 0.011, col(0xf5c42a), col(0xd8a21a), { w: 5, h: 3 });
       }
       if (c.fruitT > 0 && i >= 2) {
-        const r = 0.015 + 0.032 * c.fruitT, ripe = ramp(c.p, 0.8, 1);
+        const r = 0.02 + 0.042 * c.fruitT, ripe = ramp(c.p, 0.8, 1);
         const fc = col(0xcfe0a0).lerp(col(0xe0242f), ripe);
         b.ball(pos.clone().add(V(0, -r * 0.7, 0)), r * 0.85, r * 1.1, r * 0.85, tint(fc, c.wilt), tint(fc.clone().multiplyScalar(0.7), c.wilt), { w: 7, h: 5, bump: 0.05 });
         b.ball(pos.clone().add(V(0, r * 0.1, 0)), r * 0.7, 0.008, r * 0.7, col(0x3a8a3a), col(0x5aaa4a), { w: 5, h: 2 });
@@ -184,7 +184,7 @@ const BUILDERS = {
         const pt = pts[Math.min(pts.length - 1, Math.round((k / (nl + 0.5)) * (pts.length - 1)))];
         const ly = yaw + (k % 2 ? 1.5 : -1.5);
         b.tube([pt, pt.clone().add(V(Math.cos(ly) * 0.08, 0.12 * g + 0.04, Math.sin(ly) * 0.08))], 0.006, 0.004, c.c(0x4a7a2e), c.c(0x4a7a2e), 3);
-        b.leaf(pt.clone().add(V(Math.cos(ly) * 0.08, 0.12 * g + 0.04, Math.sin(ly) * 0.08)), ly, 0.2, (0.13 + 0.08 * g), 0.13 + 0.06 * g, 0.6 + c.droop, c.c(0x3a7a30), c.c(0x74b248), { wave: 1.8, fold: 0.3, pointy: 0.5 });
+        b.leaf(pt.clone().add(V(Math.cos(ly) * 0.08, 0.12 * g + 0.04, Math.sin(ly) * 0.08)), ly, 0.2, (0.15 + 0.09 * g), 0.15 + 0.08 * g, 0.6 + c.droop, c.c(0x3a7a30), c.c(0x74b248), { wave: 1.8, fold: 0.3, shape: 'lobed', lobes: 5, seg: 8 });
       }
     });
     if (c.openT > 0 && c.petalFade > 0) {
@@ -192,7 +192,7 @@ const BUILDERS = {
       for (let k = 0; k < 5; k++) b.petal(o, k * TAU / 5, 0.9 - 0.6 * c.openT, 0.07 * c.openT * c.petalFade + 0.01, 0.03, 0.4, col(0xf0a010), col(0xffd04a));
     }
     if (c.fruitT > 0) {
-      const r = 0.03 + 0.15 * c.fruitT, ripe = ramp(c.p, 0.85, 1);
+      const r = 0.04 + 0.17 * c.fruitT, ripe = ramp(c.p, 0.85, 1);
       const fc = col(0x7ba04a).lerp(col(0xea7e1c), ripe);
       b.ball(V(0.2, r * 0.9, 0.16), r, r * 0.85, r, tint(fc, c.wilt), tint(fc.clone().multiplyScalar(0.8), c.wilt), { w: 14, h: 8, ribs: 9, ribDepth: 0.09 });
       b.tube([V(0.2, r * 1.6, 0.16), V(0.2, r * 1.9, 0.16)], 0.014, 0.01, col(0x6a8a3a), col(0x5a7a2e), 5);
@@ -211,7 +211,7 @@ const BUILDERS = {
     for (let i = 1; i < 12; i += 1) {
       const f = i / 12, pt = pts[i], yaw = i * 1.9 + c.v;
       if (c.rnd() < 0.15) continue;
-      b.leaf(pt, yaw, 0.2, 0.08 + 0.07 * g, 0.045, 0.3 + c.droop, c.c(0x4f9a3f), c.c(0x8ad464), { wave: 0.8, fold: 0.3, pointy: 0.6 });
+      b.leaf(pt, yaw, 0.2, 0.1 + 0.07 * g, 0.06, 0.3 + c.droop, c.c(0x4f9a3f), c.c(0x8ad464), { wave: 0.8, fold: 0.3, shape: 'round' });
       if (i % 3 === 0) b.tube(curve([pt, pt.clone().add(V(Math.cos(yaw) * 0.04, 0.03, Math.sin(yaw) * 0.04)), pt.clone().add(V(Math.cos(yaw) * 0.02, 0.07, Math.sin(yaw) * 0.01))], 4), 0.0025, 0.002, c.c(0x6aa83e), c.c(0x6aa83e), 3);
       if (c.openT > 0 && c.petalFade > 0 && i % 3 === 1 && f > 0.35) {
         for (let k = 0; k < 4; k++) b.petal(pt.clone().add(V(Math.cos(yaw) * 0.05, 0.015, Math.sin(yaw) * 0.05)), yaw + k * 0.7 - 1, 0.5, 0.035 * c.openT, 0.02, 0.3, col(0xfdf4f4), col(0xf6c6de));
@@ -235,7 +235,7 @@ const BUILDERS = {
     const nl = Math.round(2 + 5 * g);
     for (let i = 0; i < nl; i++) {
       const f = (i + 0.6) / (nl + 1.2), pt = stem[Math.round(f * (stem.length - 1))], yaw = i * 2.4 + c.v;
-      b.leaf(pt, yaw, 0.5 - f * 0.3, (0.22 + 0.12 * Math.sin(f * PI)) * (0.4 + 0.6 * g), 0.14 * (0.5 + 0.5 * g), 0.9 + c.droop, c.c(0x3b8a2f), c.c(0x72b448), { wave: 1.4, fold: 0.5, pointy: 0.7 });
+      b.leaf(pt, yaw, 0.5 - f * 0.3, (0.22 + 0.12 * Math.sin(f * PI)) * (0.4 + 0.6 * g), 0.2 * (0.5 + 0.5 * g), 0.9 + c.droop, c.c(0x3b8a2f), c.c(0x72b448), { wave: 1.4, fold: 0.5, shape: 'round' });
     }
     const top = stem[stem.length - 1];
     const budR = 0.04 + 0.06 * ramp(p, 0.55, 0.72);
@@ -278,7 +278,7 @@ const BUILDERS = {
     if (p < 0.06) return c.seedMound();
     if (p < 0.2) return c.cotyledons(0x7ac86a, 0.07);
     const g = ramp(p, 0.15, 0.6), H = 0.1 + 0.34 * g;
-    for (let k = 0; k < 3; k++) b.leaf(V(0, 0.01, 0), k * 2.1 + c.v, 1.0, 0.18 + 0.14 * g, 0.07, 0.45 + c.droop, c.c(0x3a8a4a), c.c(0x72bc6a), { fold: 0.5, pointy: 0.8 });
+    for (let k = 0; k < 3; k++) b.leaf(V(0, 0.01, 0), k * 2.1 + c.v, 1.0, 0.2 + 0.14 * g, 0.09, 0.45 + c.droop, c.c(0x3a8a4a), c.c(0x72bc6a), { fold: 0.5, shape: 'lance' });
     const stem = curve([V(0, 0, 0), V(0.01, H * 0.5, 0), V(0.0, H, 0.01)], 4);
     if (p > 0.3) b.tube(stem, 0.01, 0.008, c.c(0x4a9a4a), c.c(0x6ab85a), 5);
     const top = V(0, H + 0.01, 0.01);
@@ -302,7 +302,7 @@ const BUILDERS = {
       b.tube(pts, 0.012, 0.005, col(0x6a3a2a).lerp(col(0x4a7a32), 0.3), c.c(0x4a7a32), 4);
       for (let k = 1; k < pts.length; k++) {
         const yy = yaw + k * 1.7;
-        for (let s = -1; s <= 1; s += 2) b.leaf(pts[k], yy + s * 0.9, 0.3, 0.09 * (0.4 + 0.6 * g), 0.04, 0.5 + c.droop, c.c(0x2f6a38), c.c(0x5aa044), { wave: 0.9, fold: 0.35, pointy: 0.6 });
+        for (let s = -1; s <= 1; s += 2) b.leaf(pts[k], yy + s * 0.9, 0.3, 0.1 * (0.4 + 0.6 * g), 0.05, 0.5 + c.droop, c.c(0x2f6a38), c.c(0x5aa044), { wave: 0.9, fold: 0.35, shape: 'serrate', lobes: 5 });
       }
       tips.push(pts[pts.length - 1]);
     }

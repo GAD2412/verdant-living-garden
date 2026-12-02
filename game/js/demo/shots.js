@@ -9,7 +9,7 @@ import { SPECIES, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
 
 const SCENES = {
-  garden: { day: 21, zoom: 2.4, crop: 'dense', tool: 'water', act: 'water' },
+  garden: { day: 28, zoom: 2.3, crop: 'dense', tool: 'water', act: 'water' },
   bloom: { until: (s) => fullBloom(s, 'moonpetal'), zoom: 3.1, crop: 'moonpetal', tool: 'hand' },
   planner: { day: 15, zoom: 1.25, tool: 'hand', overlay: true, gate: 'c' },
   festival: { day: 49, zoom: 1.2, tool: 'hand', sheet: 'festival' },
@@ -21,7 +21,8 @@ const fullBloom = (s, sp) => Object.values(s.plants).some((p) => p.sp === sp && 
 // the bed with the most planted neighbours: where the garden looks fullest
 function densest(s) {
   const at = Object.keys(s.plants).map((i) => [i, ...xyOf(+i)]);
-  const score = ([, x, y]) => at.filter(([, a, b]) => Math.abs(a - x) <= 2 && Math.abs(b - y) <= 2).length;
+  const ripe = (i) => (s.plants[i].p >= 0.7 ? 2 : 1); // ripe crops carry the colour, so a bed beside them is the better focus
+  const score = ([, x, y]) => at.filter(([, a, b]) => Math.abs(a - x) <= 2 && Math.abs(b - y) <= 2).reduce((n, q) => n + ripe(q[0]), 0);
   return at.map((q) => [q[0], score(q)]).sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
@@ -31,7 +32,7 @@ export function installShots(G, { derive, sheets, hud, control }) {
   window.__shotReady = false;
   const s = newGame(Number(G.params.get('seed')) || 7);
   while (scene.until ? !scene.until(s) && s.day < 47 : s.day < scene.day) playDay(s);
-  s.energy = 40;
+  s.energy = 64;
   G.state = s;
   derive();
 
