@@ -13,7 +13,7 @@ const SCENES = {
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
   diary: { day: 33, zoom: 2.4, crop: 'dense', tool: 'hand', sheet: 'diary', bed: ['tomato', 'pumpkin', 'strawberry', 'sunflower'] },
   planner: { day: 20, zoom: 2.4, crop: 'dense', tool: 'hand', overlay: true, gate: 'c' },
-  festival: { day: 49, zoom: 1.85, at: [27.2, 20.2], tool: 'hand', sheet: 'festival' },
+  festival: { day: 49, zoom: 2.3, at: [25.6, 20.4], tool: 'hand', sheet: 'festival' },
 };
 
 // the most developed plant of a species: the natural focus of a scene

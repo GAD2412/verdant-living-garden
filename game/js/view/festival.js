@@ -11,7 +11,7 @@ const TAU = Math.PI * 2;
 const mesh = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; return m; };
 const colored = (hex) => standard(new THREE.Color(hex).getHex(), { roughness: 0.55 });
 
-export function buildFestival(scene) {
+export function buildFestival(scene, parts) {
   const group = new THREE.Group(); group.visible = false; scene.add(group);
   const dyn = new THREE.Group(); group.add(dyn);
   const wood = standard(0x9a6e42), dark = standard(0x5e4026);
@@ -28,14 +28,20 @@ export function buildFestival(scene) {
     const p = mesh(new THREE.ConeGeometry(0.13, 0.3, 3), colored(flag[i % 5]), x, 2.95 - sag, 21.6); p.rotation.x = Math.PI; group.add(p);
   }
 
+  // flower arch: two posts and a curved band of blossoms between the stalls and the pond
+  for (const x of [19.9, 21.3]) group.add(mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.4, 6), dark, x, 1.2, 20.6));
+  for (let i = 0; i <= 12; i++) { const t = i / 12, x = 19.9 + t * 1.4, y = 2.35 + Math.sin(t * Math.PI) * 0.45; group.add(mesh(new THREE.SphereGeometry(0.15, 8, 6), colored([0xe94368, 0xf6a8c4, 0xffd34e, 0xffffff][i % 4]), x, y, 20.6)); group.add(mesh(new THREE.SphereGeometry(0.11, 6, 5), standard(0x3f9a3a), x, y - 0.12, 20.6)); }
   let key = '';
   const visitors = [];
   for (let i = 0; i < 3; i++) { const v = buildGardener('helper'); v.scale.setScalar(1.3); v.rotation.y = 3.14 + (i - 1) * 0.5; v.position.set([21.2, 22.5, 28.5][i], 0, 21.7); setTool(v, 'hand'); group.add(v); visitors.push(v); }
 
+  let nextConfetti = 0;
   function sync(state, time) {
     const on = state.status !== 'playing';
     group.visible = on;
     if (!on) return;
+    // confetti of petals drifting over the stalls
+    if (parts && time > nextConfetti) { nextConfetti = time + 0.12; const hex = [0xe94368, 0xf6a8c4, 0xffd34e, 0xb08af0, 0xff8a4a, 0xffffff][Math.floor(Math.random() * 6)]; parts.petals(new THREE.Vector3(21 + Math.random() * 8, 3.2 + Math.random() * 0.8, 19.5 + Math.random() * 2.5), new THREE.Color(hex), 2); }
     for (const [i, v] of visitors.entries()) { v.userData.armR && (v.userData.armR.rotation.x = -0.4 + Math.sin(time * 1.6 + i) * 0.15); v.position.y = 0; }
     const grown = Object.entries(state.stats.grown).sort((a, b) => b[1] - a[1]);
     const k = grown.map(([id, n]) => id + n).join() + Object.keys(state.stats.bloomed).join() + (state.festival?.stars ?? 0);

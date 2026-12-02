@@ -93,7 +93,7 @@ addEventListener('resize', () => stage.resize());
 derive(); hud.render(); G.dirty = false;
 G.start = { idx: idx(7, 3) };
 G.helper = createHelper(G);
-G.festival = buildFestival(stage.scene);
+G.festival = buildFestival(stage.scene, G.parts);
 installShots(G, { derive, sheets, hud, control });
 window.__G = G;
 
