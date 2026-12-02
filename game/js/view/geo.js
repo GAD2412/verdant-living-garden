@@ -7,9 +7,12 @@ const _c = new THREE.Color();
 export const col = (hex) => new THREE.Color(hex);
 
 export class GeoBuilder {
-  constructor() { this.pos = []; this.nor = []; this.rgb = []; this.idx = []; this.n = 0; }
+  constructor() { this.pos = []; this.nor = []; this.rgb = []; this.idx = []; this.n = 0; this.ox = 0; this.oz = 0; this.k = 1; }
 
-  _vert(x, y, z, c) { this.pos.push(x, y, z); this.rgb.push(c.r, c.g, c.b); return this.n++; }
+  // Subsequent geometry is scaled by k and shifted to (ox, oz): lets one mesh hold a small clump of plants.
+  place(ox, oz, k) { this.ox = ox; this.oz = oz; this.k = k; return this; }
+
+  _vert(x, y, z, c) { this.pos.push(x * this.k + this.ox, y * this.k, z * this.k + this.oz); this.rgb.push(c.r, c.g, c.b); return this.n++; }
 
   // Swept tube along a polyline of THREE.Vector3 with radius easing r0 -> r1 and colour c0 -> c1.
   tube(points, r0, r1, c0, c1 = c0, seg = 5) {

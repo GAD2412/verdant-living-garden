@@ -377,7 +377,7 @@ const BUILDERS = {
     }
     if (c.bloomT > 0) {
       const open = c.openT, size = 0.06 + 0.07 * c.bloomT;
-      for (let ring = 0; ring < 3; ring++) for (let k = 0; k < 7; k++) b.petal(V(0, 0.05 + ring * 0.015, 0), k * TAU / 7 + ring * 0.45, 1.3 - ring * 0.25 - 0.7 * open, size * (1 - ring * 0.2), 0.7 - ring * 0.15, col(0xb8d8ff), col(0xf4fbff));
+      for (let ring = 0; ring < 3; ring++) for (let k = 0; k < 7; k++) b.petal(V(0, 0.05 + ring * 0.015, 0), k * TAU / 7 + ring * 0.45, 1.3 - ring * 0.25 - 0.7 * open, size * (1 - ring * 0.2), 0.03 + 0.02 * open, 0.7 - ring * 0.15, col(0xb8d8ff), col(0xf4fbff));
       b.ball(V(0, 0.07, 0), 0.02, 0.018, 0.02, col(0xfff0a8), col(0xffd25a), { w: 5, h: 3 });
     }
   },
@@ -407,15 +407,23 @@ BUILDERS.cabbage = BUILDERS.cabbage;
 export const EMISSIVE = { moonpetal: 0.5, emberGourd: 0.45 };
 const cache = new Map();
 export const PROGRESS_STEPS = 26;
+// [plants per bed, scale]: small crops grow as a clump so a bed reads as planted, large ones are just scaled up.
+const CLUMP = { carrot: [3, 1.25], radish: [3, 1.25], tulip: [3, 1.2], lavender: [2, 1.3], lettuce: [2, 1.2], fern: [2, 1.3], strawberry: [2, 1.3], cabbage: [1, 1.5], pea: [1, 1.3], tomato: [1, 1.2], pumpkin: [1, 1.3], rose: [1, 1.35], sunflower: [1, 1.1], moonpetal: [1, 1.4] };
 
 export function plantGeometry(id, p, wilt = 0, variant = 0, pests = false) {
   const step = Math.min(PROGRESS_STEPS, Math.round(p * PROGRESS_STEPS));
   const key = `${id}|${step}|${wilt}|${variant}|${pests ? 1 : 0}`;
   let g = cache.get(key);
   if (!g) {
-    const c = new Ctx(id, step / PROGRESS_STEPS, wilt, variant, pests);
-    BUILDERS[id](c);
-    g = c.b.n ? c.b.bake() : new THREE.BufferGeometry();
+    const [n, k] = CLUMP[id] ?? [1, 1.2], c0 = new Ctx(id, step / PROGRESS_STEPS, wilt, variant, pests);
+    for (let j = 0; j < n; j++) {
+      const c = j ? new Ctx(id, step / PROGRESS_STEPS, wilt, variant + j * 3, pests) : c0;
+      c.b = c0.b;
+      const a = j * 2.4 + variant, r = n > 1 ? 0.24 : 0;
+      c0.b.place(Math.cos(a) * r, Math.sin(a) * r, k * (j ? 0.9 : 1));
+      BUILDERS[id](c);
+    }
+    g = c0.b.n ? c0.b.bake() : new THREE.BufferGeometry();
     cache.set(key, g);
   }
   return g;
