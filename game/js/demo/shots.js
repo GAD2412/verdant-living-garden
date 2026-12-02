@@ -9,9 +9,9 @@ import { SPECIES, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
 
 const SCENES = {
-  garden: { day: 28, zoom: 2.3, crop: 'dense', tool: 'water', act: 'water' },
+  garden: { day: 29, zoom: 2.3, crop: 'dense', tool: 'water', act: 'water' },
   bloom: { until: (s) => fullBloom(s, 'moonpetal'), zoom: 3.1, crop: 'moonpetal', tool: 'hand' },
-  planner: { day: 15, zoom: 1.25, tool: 'hand', overlay: true, gate: 'c' },
+  planner: { day: 20, zoom: 1.5, tool: 'hand', overlay: true, gate: 'c' },
   festival: { day: 49, zoom: 1.2, tool: 'hand', sheet: 'festival' },
 };
 

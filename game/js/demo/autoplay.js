@@ -89,7 +89,7 @@ export function trade(s) {
   for (const o of openOrders(s)) if (canDeliver(s, o)) deliver(s, o.id);
   const need = Object.fromEntries(openOrders(s).map((o) => [o.item, o.qty]));
   for (const id of Object.keys(s.harvest)) {
-    const spare = harvestCount(s, id) - (need[id] ?? 0);
+    const spare = harvestCount(s, id) - (need[id] ?? 0) - 3; // keeps a few of everything in the basket
     if (spare > 0 && SPECIES[id].price >= 4) A.sell(s, id, spare);
   }
   if (s.money > 70 && s.supplies.compost < 3) A.buySupply(s, 'compost');
