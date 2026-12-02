@@ -16,7 +16,7 @@ export function createHelper(G) {
   const body = buildGardener('helper');
   body.scale.setScalar(1.4); body.visible = false;
   G.stage.scene.add(body);
-  const pos = { x: 6.5, z: 3.5, speed: 0 };
+  const pos = { x: 7.5, z: 3.5, speed: 0 }; // beside the cottage door, on the same tile the player starts
   let job = null, idle = 1, pourT = 0, shown = false;
   const tmp = new THREE.Vector3();
   const at = () => idx(Math.floor(pos.x), Math.floor(pos.z));
