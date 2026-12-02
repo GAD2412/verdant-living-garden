@@ -1,6 +1,7 @@
 // Static world: terraced slabs with dry-stone walls, paths, raised beds, stone channels with animated water,
 // reservoir and pond, bridges, cottage, greenhouse, market, trellises, trees and grass. Seasons recolour shared materials.
 
+import { buildDressing } from './dressing.js';
 import * as THREE from 'three';
 import { GeoBuilder, V, col, curve } from './geo.js';
 import { vegMaterial, vertexStandard, standard, waterMaterial, uniforms } from './materials.js';
@@ -71,6 +72,7 @@ export function buildWorld(scene) {
     stones.setColorAt(i, cc.set(0xc9a982).multiplyScalar(t * 0.95));
   });
   g.add(stones);
+  buildDressing(world, g, rnd);
 
   // ---- Paths and stair steps
   const pathB = new GeoBuilder();

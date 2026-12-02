@@ -33,7 +33,7 @@ Object.assign(G, { stage, world, plants: buildPlantView(world), fauna: buildFaun
 stage.scene.add(G.gardener);
 G.gardener.scale.setScalar(1.75);
 G.gardener.position.set(G.gp.x, heightOf(3), G.gp.z);
-stage.zoomGoal = stage.zoom = 1.3;
+stage.zoomGoal = stage.zoom = 2.1;
 setTool(G.gardener, G.tool);
 G.portraits = createPortraits(stage.renderer);
 

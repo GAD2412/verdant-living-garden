@@ -47,7 +47,7 @@ export function buildStage(canvas) {
     sun.position.set(stage.focus.x + 34, 52, stage.focus.z - 14); sun.target.position.copy(stage.focus); sun.target.updateMatrixWorld();
   };
   stage.rotate = (d) => { stage.yawGoal = clamp(stage.yawGoal + d, -0.75, 0.95); };
-  stage.zoomBy = (f) => { stage.zoomGoal = clamp(stage.zoomGoal * f, 0.8, 2.4); };
+  stage.zoomBy = (f) => { stage.zoomGoal = clamp(stage.zoomGoal * f, 0.9, 3.2); };
   stage.render = () => renderer.render(scene, camera);
   stage.resize();
   return stage;
