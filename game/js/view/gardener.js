@@ -1,0 +1,100 @@
+// The gardener: a hierarchical figure (hips > torso > head/arms, legs) with a straw hat and a held tool.
+// Animation is procedural: a walk cycle driven by speed, and short action clips (water, plant, dig, harvest, weed).
+
+import * as THREE from 'three';
+import { standard } from './materials.js';
+import { clamp, smooth } from '../sim/rng.js';
+
+const skin = standard(0xe8b890), shirt = standard(0x4f8f6a), trousers = standard(0x6a5a4a), boot = standard(0x4a3426), hatMat = standard(0xe2c070), band = standard(0xc8483a), apron = standard(0xefe4c8);
+
+function limb(len, r0, r1, mat) {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r0, r1, len, 7), mat); m.position.y = -len / 2; m.castShadow = true; g.add(m);
+  return g;
+}
+
+export function buildGardener() {
+  const root = new THREE.Group();
+  const hips = new THREE.Group(); hips.position.y = 0.62; root.add(hips);
+  const torso = new THREE.Group(); hips.add(torso);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.3, 5, 10), shirt); body.position.y = 0.26; body.castShadow = true; torso.add(body);
+  const ap = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.06), apron); ap.position.set(0, 0.22, 0.15); torso.add(ap);
+  const head = new THREE.Group(); head.position.y = 0.66; torso.add(head);
+  const face = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 10), skin); face.castShadow = true; head.add(face);
+  for (const x of [-0.055, 0.055]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.018, 6, 5), standard(0x2a2018)); e.position.set(x, 0.015, 0.135); head.add(e); }
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), standard(0x6a3a22)); hair.position.set(0, 0.015, -0.015); head.add(hair);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 20), hatMat); brim.position.y = 0.1; brim.castShadow = true; head.add(brim);
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.12, 14), hatMat); crown.position.y = 0.17; head.add(crown);
+  const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.03, 14), band); hb.position.y = 0.13; head.add(hb);
+  const armL = limb(0.4, 0.045, 0.04, shirt), armR = limb(0.4, 0.045, 0.04, shirt);
+  armL.position.set(-0.23, 0.5, 0); armR.position.set(0.23, 0.5, 0); torso.add(armL, armR);
+  for (const a of [armL, armR]) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), skin); h.position.y = -0.4; a.add(h); }
+  const legL = limb(0.5, 0.06, 0.05, trousers), legR = limb(0.5, 0.06, 0.05, trousers);
+  legL.position.set(-0.09, 0, 0); legR.position.set(0.09, 0, 0); hips.add(legL, legR);
+  for (const l of [legL, legR]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.09, 0.2), boot); b.position.set(0, -0.5, 0.04); b.castShadow = true; l.add(b); }
+  // held tool lives in the right hand
+  const tool = new THREE.Group(); tool.position.set(0, -0.4, 0.05); armR.add(tool);
+  root.scale.setScalar(1.05);
+  root.userData = { hips, torso, head, armL, armR, legL, legR, tool, phase: 0, clip: null, clipT: 0, tools: {}, spout: new THREE.Object3D() };
+  buildTools(root.userData);
+  setTool(root, 'hand');
+  return root;
+}
+
+const wood = standard(0x9a6e42), metal = standard(0xb8bec2, { metalness: 0.4, roughness: 0.4 }), tinC = standard(0x4a90b8, { metalness: 0.3, roughness: 0.5 });
+function buildTools(d) {
+  const mk = (name, parts) => { const g = new THREE.Group(); g.visible = false; parts(g); d.tool.add(g); d.tools[name] = g; return g; };
+  mk('hand', () => {});
+  mk('can', (g) => {
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.2, 12), tinC); body.position.set(0, -0.02, 0.1); body.castShadow = true; g.add(body);
+    const spout = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.024, 0.3, 6), tinC); spout.position.set(0, 0.05, 0.3); spout.rotation.x = Math.PI / 2 - 0.55; g.add(spout);
+    const rose = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.02, 0.04, 8), metal); rose.position.set(0, 0.17, 0.43); rose.rotation.x = Math.PI / 2 - 0.55; g.add(rose);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 5, 10, Math.PI), tinC); handle.position.set(0, 0.07, -0.02); handle.rotation.set(0, Math.PI / 2, 0); g.add(handle);
+    d.spout.position.set(0, 0.17, 0.46); g.add(d.spout);
+  });
+  mk('trowel', (g) => { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.13, 6), wood); h.rotation.x = Math.PI / 2; g.add(h); const b = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 4), metal); b.rotation.x = Math.PI / 2; b.position.z = 0.16; g.add(b); });
+  mk('seeds', (g) => { const bag = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.05), standard(0xe8d5a8)); bag.position.z = 0.06; g.add(bag); const lab = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.055), standard(0x4f8f3a)); lab.position.z = 0.06; g.add(lab); });
+  mk('compost', (g) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.15, 8), standard(0x5a3f2a)); b.position.z = 0.1; g.add(b); });
+  mk('shears', (g) => { for (const s of [-1, 1]) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.005, 0.2), metal); bl.position.set(s * 0.012, 0, 0.18); bl.rotation.y = s * 0.06; g.add(bl); const hd = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.1), standard(0xc8483a)); hd.position.set(s * 0.03, 0, 0.0); g.add(hd); } });
+  mk('mulch', (g) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 0.14), standard(0xb8934a)); b.position.z = 0.1; g.add(b); });
+  mk('net', (g) => { const n = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.2), new THREE.MeshStandardMaterial({ color: 0xeeeeee, wireframe: true })); n.position.z = 0.1; g.add(n); });
+  mk('basket', (g) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.09, 0.12, 10), standard(0xb8864e)); b.position.z = 0.1; g.add(b); const hnd = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.01, 4, 10, Math.PI), standard(0x8a6038)); hnd.position.set(0, 0.06, 0.1); g.add(hnd); });
+  mk('soap', (g) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.18, 8), standard(0xe86aa0)); b.position.z = 0.1; b.rotation.x = Math.PI / 2; g.add(b); });
+}
+
+const TOOL_FOR = { prepare: 'trowel', plant: 'seeds', water: 'can', compost: 'compost', weed: 'shears', harvest: 'basket', mulch: 'mulch', net: 'net', pest: 'shears', spray: 'soap', hand: 'hand' };
+export function setTool(g, tool) {
+  const d = g.userData; d.toolName = tool;
+  const want = TOOL_FOR[tool] ?? 'hand';
+  for (const [k, v] of Object.entries(d.tools)) v.visible = k === want;
+}
+
+export function startClip(g, clip, dur) { g.userData.clip = clip; g.userData.clipT = 0; g.userData.clipDur = dur; }
+export const clipActive = (g) => !!g.userData.clip;
+
+// Advance animation. `speed` is the current ground speed (0 = standing); returns the world position of the can spout while pouring.
+export function animateGardener(g, dt, speed, time) {
+  const d = g.userData;
+  d.phase += dt * speed * 5.6;
+  const walk = clamp(speed / 2.2, 0, 1), sw = Math.sin(d.phase) * 0.7 * walk;
+  d.legL.rotation.x = sw; d.legR.rotation.x = -sw;
+  d.hips.position.y = 0.62 + Math.abs(Math.cos(d.phase)) * 0.035 * walk + Math.sin(time * 1.6) * 0.004 * (1 - walk);
+  d.torso.rotation.x = 0.06 * walk; d.torso.rotation.z = Math.sin(d.phase) * 0.04 * walk;
+  d.head.rotation.y = Math.sin(time * 0.7) * 0.15 * (1 - walk);
+  d.armL.rotation.x = -sw * 0.8 * (0.7); d.armR.rotation.x = sw * 0.8 * 0.5 - 0.35;
+  d.armL.rotation.z = 0.05; d.armR.rotation.z = -0.05;
+  d.armR.rotation.y = 0; d.tool.rotation.set(0.25, 0, 0);
+  g.userData.pouring = 0;
+  if (d.clip) {
+    d.clipT += dt; const f = clamp(d.clipT / d.clipDur, 0, 1), arc = Math.sin(f * Math.PI);
+    switch (d.clip) {
+      case 'water': d.torso.rotation.x = 0.35 * arc; d.armR.rotation.x = -1.35 * smooth(clamp(f * 3, 0, 1)); d.tool.rotation.x = 0.25 + 0.9 * smooth(clamp((f - 0.15) * 3, 0, 1)) * (f < 0.85 ? 1 : 1 - (f - 0.85) / 0.15); g.userData.pouring = f > 0.2 && f < 0.85 ? 1 : 0; break;
+      case 'plant': case 'prepare': case 'compost': case 'weed': case 'mulch': case 'net': case 'pest': case 'spray': d.torso.rotation.x = 0.55 * arc; d.armR.rotation.x = -0.6 - 0.9 * arc + Math.sin(f * Math.PI * 4) * 0.2 * (d.clip === 'prepare' ? 1 : 0.4); d.armL.rotation.x = -0.5 * arc; break;
+      case 'harvest': d.torso.rotation.x = 0.5 * arc; d.armR.rotation.x = -0.9 - 0.8 * arc; d.armL.rotation.x = -0.9 * arc + (f > 0.5 ? -0.5 * (f - 0.5) : 0); break;
+      case 'cheer': d.armL.rotation.x = d.armR.rotation.x = -2.6 + Math.sin(f * 24) * 0.25; break;
+    }
+    if (f >= 1) d.clip = null;
+  }
+}
+
+export function spoutWorld(g, out) { return g.userData.spout.getWorldPosition(out); }

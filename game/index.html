@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.svg"><title>VERDANT — The Living Garden</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="stage" aria-label="The terraced garden"></canvas>
+<div id="ui">
+  <section id="almanac" class="paper" aria-label="Season calendar"></section>
+  <section id="purse" class="paper" aria-label="Supplies"></section>
+  <section id="objective" class="paper" aria-label="Objective"></section>
+  <nav id="menu" aria-label="Journal"></nav>
+  <section id="tip" class="paper" hidden></section>
+  <div id="banner" hidden></div>
+  <div id="toasts" aria-live="polite"></div>
+  <section id="dock" aria-label="Tools and inventory">
+    <div id="tools"></div>
+    <div id="seeds"></div>
+    <div id="basket"></div>
+  </section>
+  <section id="sheet" class="paper" hidden role="dialog" aria-modal="true"></section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
