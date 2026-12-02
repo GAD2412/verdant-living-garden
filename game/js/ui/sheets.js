@@ -20,7 +20,7 @@ export function createSheets(G) {
     const tabs = TABS.some(([id]) => id === cur.name)
       ? `<nav class="sh-tabs">${TABS.map(([id, label]) => `<button data-act="tab|${id}" class="${id === cur.name ? 'on' : ''}">${label}</button>`).join('')}</nav>` : '';
     el.innerHTML = `<header class="sh-head"><h2>${v.title}</h2><span class="sub">${v.sub ?? ''}</span><button class="x" data-act="close" aria-label="Close">${icon('close', 18)}</button></header>${tabs}<div class="sh-body">${v.body}</div>`;
-    el.hidden = false;
+    el.hidden = false; el.classList.toggle('side', cur.name === 'festival'); // the festival leaves the garden in view
   }
   const open = (name, arg) => { cur = { name, arg }; render(); };
   const close = () => { cur = null; el.hidden = true; el.innerHTML = ''; G.ui.refresh(); };

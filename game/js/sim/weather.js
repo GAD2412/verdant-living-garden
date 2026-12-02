@@ -34,7 +34,7 @@ function spellFor(seed, day) {
 const LABELS = { storm: 'Storm', rainy: 'Rainy spell', coldSnap: 'Cold snap', heatwave: 'Heatwave', drought: 'Dry spell' };
 
 // Mean temperature (C) at anchor days, eased between them: a cool spring, a hot mid-summer, a sharp autumn, a frosty winter.
-const TEMP_ANCHORS = [[1, 11], [12, 17], [20, 25], [26, 26], [36, 9], [42, -2], [48, 6]];
+const TEMP_ANCHORS = [[1, 11], [12, 17], [20, 25], [26, 26], [36, 10], [42, 4], [48, 8]];
 function seasonalTemp(d) {
   for (let k = 1; k < TEMP_ANCHORS.length; k++) {
     const [d1, t1] = TEMP_ANCHORS[k];

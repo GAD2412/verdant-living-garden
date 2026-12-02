@@ -13,6 +13,8 @@ import { clamp, hash01 } from './rng.js';
 import { PLOT_TILES } from './layout.js';
 
 export const FESTIVAL_DAY = YEAR_DAYS; // the Grand Bloom Festival closes the fourth season
+// The day the world is drawn at: the festival is held on the last winter day, so the garden stays in its final season.
+export const shownDay = (s) => (s.status === 'won' ? FESTIVAL_DAY : s.day);
 
 export const UPGRADES = {
   pump: { name: 'Sluice pump', cost: 80, text: 'The reservoir pushes 50% more water through the trunk each day.' },

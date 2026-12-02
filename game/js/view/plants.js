@@ -366,19 +366,24 @@ const BUILDERS = {
     }
     c.aphids(0, H * 0.7, 0, 0.25);
   },
+  // Moonpetal lily: round teal pads around a tall lotus bloom of violet-to-white petals with a golden heart.
   moonpetal(c) {
     const { b, p } = c;
     if (p < 0.06) return c.seedMound();
     if (p < 0.2) return c.cotyledons(0x4aa88a, 0.08);
     const g = ramp(p, 0.15, 0.6);
-    for (let i = 0; i < 6; i++) {
-      const yaw = (i / 6) * TAU + c.v, d = 0.08 + 0.12 * (i % 3) * 0.5;
-      b.leaf(V(Math.cos(yaw) * d, 0.03, Math.sin(yaw) * d), yaw, 0.0, (0.16 + 0.12 * g), 0.14 + 0.05 * g, -0.1 + c.droop * 0.2, c.c(0x1f7a62), c.c(0x4ac09a), { fold: 0.0, pointy: 0.5, wave: 0.4 });
+    for (let i = 0; i < 5; i++) {
+      const yaw = (i / 5) * TAU + c.v, d = 0.13 + 0.05 * (i % 2), r = (0.07 + 0.09 * g) * (0.85 + 0.3 * ((i * 7) % 5) / 4);
+      b.ball(V(Math.cos(yaw) * d, 0.02 + 0.006 * i, Math.sin(yaw) * d), r, 0.012, r, c.c(0x4ac09a), c.c(0x1f7a62), { w: 12, h: 3 });
     }
     if (c.bloomT > 0) {
-      const open = c.openT, size = 0.06 + 0.07 * c.bloomT;
-      for (let ring = 0; ring < 3; ring++) for (let k = 0; k < 7; k++) b.petal(V(0, 0.05 + ring * 0.015, 0), k * TAU / 7 + ring * 0.45, 1.3 - ring * 0.25 - 0.7 * open, size * (1 - ring * 0.2), 0.03 + 0.02 * open, 0.7 - ring * 0.15, col(0xb8d8ff), col(0xf4fbff));
-      b.ball(V(0, 0.07, 0), 0.02, 0.018, 0.02, col(0xfff0a8), col(0xffd25a), { w: 5, h: 3 });
+      const open = c.openT, t = c.bloomT, H = 0.1 + 0.1 * t;
+      b.tube([V(0, 0, 0), V(0.01, H * 0.5, 0), V(0, H, 0)], 0.014, 0.01, c.c(0x2f8a6a), c.c(0x5ac0a0), 5);
+      for (let ring = 0; ring < 3; ring++) for (let k = 0; k < 8; k++) {
+        const len = (0.24 + 0.12 * t) * (1 - ring * 0.2), pitch = 1.35 - ring * 0.1 - 0.75 * open + ring * 0.2;
+        b.petal(V(0, H, 0), k * TAU / 8 + ring * 0.39, pitch, len, 0.07 + 0.03 * open, 0.55, col(0x3a0cb0).lerp(col(0x6a3ae0), ring / 3), col(0x9a6cf0));
+      }
+      b.ball(V(0, H + 0.015, 0), 0.03, 0.028, 0.03, col(0xfff2a8), col(0xffc83a), { w: 6, h: 4 });
     }
   },
   emberGourd(c) {
@@ -404,11 +409,11 @@ const BUILDERS = {
 };
 BUILDERS.cabbage = BUILDERS.cabbage;
 
-export const EMISSIVE = { moonpetal: 0.5, emberGourd: 0.45 };
+export const EMISSIVE = { moonpetal: 0.16, emberGourd: 0.1 };
 const cache = new Map();
 export const PROGRESS_STEPS = 26;
 // [plants per bed, scale]: small crops grow as a clump so a bed reads as planted, large ones are just scaled up.
-const CLUMP = { carrot: [3, 1.25], radish: [3, 1.25], tulip: [3, 1.2], lavender: [2, 1.3], lettuce: [2, 1.2], fern: [2, 1.3], strawberry: [2, 1.3], cabbage: [1, 1.5], pea: [1, 1.3], tomato: [1, 1.2], pumpkin: [1, 1.3], rose: [1, 1.35], sunflower: [1, 1.1], moonpetal: [1, 1.4] };
+const CLUMP = { carrot: [3, 1.7], radish: [3, 1.7], tulip: [3, 1.6], lavender: [2, 1.8], lettuce: [3, 1.5], fern: [2, 1.7], strawberry: [3, 1.6], cabbage: [1, 2.0], pea: [1, 1.8], tomato: [1, 1.6], pumpkin: [1, 1.7], rose: [1, 1.7], sunflower: [1, 1.4], moonpetal: [1, 1.9] };
 
 export function plantGeometry(id, p, wilt = 0, variant = 0, pests = false) {
   const step = Math.min(PROGRESS_STEPS, Math.round(p * PROGRESS_STEPS));

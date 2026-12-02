@@ -4,7 +4,7 @@
 import { newGame, advanceDay, festivalScore } from '../sim/game.js';
 import * as A from '../sim/actions.js';
 import { deliver, openOrders, canDeliver, ORDER_BOOK } from '../sim/orders.js';
-import { PLOT_TILES, KIND, PLOTS_BESIDE, xyOf } from '../sim/layout.js';
+import { PLOT_TILES, KIND, PLOTS_BESIDE, nearPond } from '../sim/layout.js';
 import { SPECIES, fit4 } from '../sim/species.js';
 import { weatherOf, seasonOf } from '../sim/weather.js';
 import { computeMicro } from '../sim/microclimate.js';
@@ -16,7 +16,7 @@ const OF_KIND = (k) => PLOT_TILES.filter((i) => KIND[i] === k);
 const SEASON_PICKS = [
   ['radish', 'lettuce', 'carrot', 'pea', 'tulip', 'strawberry', 'cabbage'],
   ['tomato', 'sunflower', 'pumpkin', 'strawberry', 'lavender', 'rose', 'carrot'],
-  ['cabbage', 'lettuce', 'radish', 'carrot', 'pea', 'fern', 'rose'],
+  ['cabbage', 'lavender', 'tulip', 'rose', 'lettuce', 'radish', 'carrot', 'pea', 'fern'],
   ['radish', 'tulip', 'lettuce', 'cabbage', 'fern'],
 ];
 const RESERVE = 10; // energy kept for tending
@@ -35,8 +35,11 @@ function demand(s) {
 
 function pickSpecies(s, w, bedKind, picks, taken) {
   if (bedKind === 'o') return (s.seeds.apple > 0 || s.money > 40) && growing(s, 'apple') + (taken.apple ?? 0) < 2 ? 'apple' : null;
-  const want = demand(s).map(([id]) => id).filter((id) => SPECIES[id].kind !== 'tree' && (bedKind !== 'g' || picks.includes(id)));
-  const pool = [...want, ...picks.filter((id) => fit4(w.temp, SPECIES[id].temp) > 0.55).sort((a, b) => growing(s, a) - growing(s, b))];
+  // late autumn: only frost-hardy crops go outdoors; the glasshouse takes the rest
+  const hardyOnly = s.day >= 27 && bedKind !== 'g' && bedKind !== 'k';
+  const ok = (id) => !hardyOnly || SPECIES[id].temp[0] <= -4;
+  const want = demand(s).map(([id]) => id).filter((id) => SPECIES[id].kind !== 'tree' && ok(id) && (bedKind !== 'g' || picks.includes(id)));
+  const pool = [...want, ...picks.filter((id) => ok(id) && fit4(w.temp, SPECIES[id].temp) > 0.55).sort((a, b) => growing(s, a) - growing(s, b))];
   for (const id of pool) if (id !== 'fern' && fit4(w.temp, SPECIES[id].temp) > 0.4) return id; // ferns are placed by hand below
   return null;
 }
@@ -74,8 +77,10 @@ export function sow(s) {
     if (i != null && ((s.seeds.fern ?? 0) > 0 || (s.money >= 22 && A.buySeeds(s, 'fern').ok))) { A.prepare(s, i); A.plant(s, i, 'fern'); }
   }
   for (const rare of ['moonpetal', 'emberGourd']) {
-    if ((s.seeds[rare] ?? 0) < 1) continue;
-    const i = BEDS.find((b) => !s.plants[b] && (rare === 'moonpetal' ? xyOf(b)[1] >= 15 : xyOf(b)[1] <= 4)) ?? BEDS.find((b) => !s.plants[b]);
+    if ((s.seeds[rare] ?? 0) < 1 || (rare === 'emberGourd' && seasonOf(s.day) < 1)) continue; // heat-lovers wait for summer
+    const free = BEDS.filter((b) => !s.plants[b]);
+    // the lily wants the pond's humidity; the gourd wants the sunniest, warmest bed
+    const i = rare === 'moonpetal' ? free.sort((a, b) => nearPond(a) - nearPond(b))[0] : free.sort((a, b) => computeMicro(s)[b].light - computeMicro(s)[a].light)[0];
     if (i != null) { A.prepare(s, i); A.plant(s, i, rare); }
   }
 }

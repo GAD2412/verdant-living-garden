@@ -348,11 +348,18 @@ const _c = new THREE.Color();
 function applySeason(world, scene, season) {
   const look = SEASON_LOOK[season];
   world.look = look; world.season = season;
-  scene.background = _c.setHex(look.sky).clone();
+  scene.background = null; // the sky is a CSS gradient behind the transparent canvas (see paintSky)
+  paintSky(look.sky);
   scene.fog = new THREE.Fog(look.sky, 70, 130);
   world.grassMat.color.setHex(look.grass);
   world.canopyMat.color.setHex(look.leaf);
   world.canopyMat.emissive.setHex(0x000000);
   if (world.grass) { const gm = world.grass.mesh; gm.material.color.setHex(season === 3 ? 0xdde8e8 : 0xffffff); const c = new THREE.Color(); for (let i = 0; i < gm.count; i++) gm.setColorAt(i, c.setHex(season === 3 ? 0xe9f0f2 : season === 2 ? 0xd8b050 : season === 1 ? 0xb6c850 : 0xa0d860).multiplyScalar(world.grass.base[i])); gm.instanceColor.needsUpdate = true; }
   return look;
+}
+
+// Sky: the season's haze colour at the horizon, deepening and warming toward the zenith.
+function paintSky(hex) {
+  const base = new THREE.Color(hex), top = base.clone().lerp(new THREE.Color(0x4f8fc8), 0.55), glow = base.clone().lerp(new THREE.Color(0xfff4d6), 0.5);
+  document.body.style.background = `linear-gradient(180deg, #${top.getHexString()} 0%, #${base.getHexString()} 55%, #${glow.getHexString()} 100%)`;
 }

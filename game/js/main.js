@@ -2,7 +2,7 @@
 // and wires the controller, HUD and journal sheets together. All game rules live in sim/; all drawing lives in view/.
 
 import * as THREE from 'three';
-import { advanceDay, newGame, FESTIVAL_DAY } from './sim/game.js';
+import { advanceDay, newGame, shownDay, FESTIVAL_DAY } from './sim/game.js';
 import { computeMicro } from './sim/microclimate.js';
 import { weatherOf, seasonOf, SEASONS } from './sim/weather.js';
 import { SPECIES_IDS } from './sim/species.js';
@@ -37,10 +37,10 @@ G.portraits = createPortraits(stage.renderer);
 
 function derive() {
   const s = G.state;
-  G.weather = weatherOf(s.seed, s.day);
+  G.weather = weatherOf(s.seed, shownDay(s));
   G.micro = computeMicro(s);
   G.irrigation = syncFlow(world, s);
-  const season = seasonOf(s.day);
+  const season = seasonOf(shownDay(s));
   if (world.season !== season || !world.look) { world.applySeason(season); stage.setLook(world.look); }
   const w = G.weather;
   G.parts.weather.rain = w.rain > 0.5 ? Math.min(1, w.rain) : 0;

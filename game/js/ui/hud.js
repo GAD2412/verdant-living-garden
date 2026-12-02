@@ -6,7 +6,7 @@ import { SPECIES, SPECIES_IDS, stageOf } from '../sim/species.js';
 import { SEASONS, SEASON_DAYS, YEAR_DAYS, seasonOf, dayInSeason, weatherOf, forecastFor } from '../sim/weather.js';
 import { CAUSE_TEXT, conditions } from '../sim/growth.js';
 import { ENERGY_MAX, harvestCount, harvestQuality } from '../sim/garden.js';
-import { openOrders } from '../sim/game.js';
+import { openOrders, shownDay } from '../sim/game.js';
 import { FESTIVAL_DAY } from '../sim/game.js';
 import { TOOLS } from '../controller.js';
 import { icon, weatherIcon } from './icons.js';
@@ -35,8 +35,8 @@ export function createHud(G) {
   }
 
   function renderAlmanac(s) {
-    const season = seasonOf(s.day), d = dayInSeason(s.day);
-    const w = G.weather, tmr = forecastFor(s.seed, s.day, 1);
+    const day = shownDay(s), season = seasonOf(day), d = dayInSeason(day);
+    const w = G.weather, tmr = forecastFor(s.seed, day, 1);
     const pips = SEASONS.map((n, k) => `<span class="pip s${k} ${k === season ? 'on' : k < season ? 'past' : ''}" title="${n}"></span>`).join('');
     els.almanac.innerHTML = `
       <div class="al-top"><b class="season s${season}">${SEASONS[season]}</b><span>Day ${d} of ${SEASON_DAYS}</span></div>
@@ -71,9 +71,9 @@ export function createHud(G) {
     els.tools.innerHTML = TOOLS.map((t) => `<button data-tool="${t.id}" class="${G.tool === t.id ? 'on' : ''}" title="${esc(t.label)}: ${esc(t.hint)}">${icon(t.id, 26)}<span>${t.label}</span><kbd>${t.key}</kbd></button>`).join('');
     const have = SPECIES_IDS.filter((id) => (s.seeds[id] ?? 0) > 0);
     if (!have.includes(G.seed)) G.seed = have[0] ?? null; // a seed is always in hand while any remain
-    els.seeds.innerHTML = `<h3>Seeds <kbd>Tab</kbd></h3><div class="chips">${have.length ? have.map((id) => `<button data-seed="${id}" class="chip ${G.seed === id ? 'on' : ''}" title="${esc(SPECIES[id].name)}: ${esc(SPECIES[id].season)}"><img alt="" src="${G.portraits.portrait(id, 0.5)}"><span>${esc(SPECIES[id].name)}</span><b>${s.seeds[id]}</b></button>`).join('') : '<em>No seeds: visit the market (M)</em>'}</div>`;
+    els.seeds.innerHTML = `<h3>Seeds <kbd>Tab</kbd> <em>${G.seed ? esc(SPECIES[G.seed].name) : ''}</em></h3><div class="chips">${have.length ? have.map((id) => `<button data-seed="${id}" class="chip ${G.seed === id ? 'on' : ''}" title="${esc(SPECIES[id].name)}: ${esc(SPECIES[id].season)}"><img alt="" src="${G.portraits.portrait(id, 0.5)}"><b>${s.seeds[id]}</b></button>`).join('') : '<em>No seeds: visit the market (M)</em>'}</div>`;
     const crops = Object.keys(s.harvest).filter((id) => harvestCount(s, id) > 0);
-    els.basket.innerHTML = `<h3>Basket</h3><div class="chips">${crops.length ? crops.map((id) => `<button data-crop="${id}" class="chip" title="${esc(SPECIES[id].name)}: quality ${pct(harvestQuality(s, id))}%"><img alt="" src="${G.portraits.portrait(id, 1)}"><span>${esc(SPECIES[id].name)}</span><b>${harvestCount(s, id)}</b></button>`).join('') : '<em>Nothing harvested yet</em>'}</div>`;
+    els.basket.innerHTML = `<h3>Basket</h3><div class="chips">${crops.length ? crops.map((id) => `<button data-crop="${id}" class="chip" title="${esc(SPECIES[id].name)}: quality ${pct(harvestQuality(s, id))}%"><img alt="" src="${G.portraits.portrait(id, 1)}"><b>${harvestCount(s, id)}</b></button>`).join('') : '<em>Nothing harvested yet</em>'}</div>`;
   }
 
   function render() {

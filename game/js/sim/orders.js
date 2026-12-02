@@ -7,14 +7,14 @@ import { seasonOf, SEASONS } from './weather.js';
 
 // day offered, deadline day, customer, item, qty, minimum quality, coin reward, reputation reward, bonus seeds
 export const ORDER_BOOK = [
-  [1, 10, 'Mira the cook', 'radish', 4, 0.4, 24, 2, ['lettuce', 2]],
+  [1, 10, 'Mira the cook', 'radish', 4, 0.4, 24, 2, ['emberGourd', 1]],
   [3, 12, 'Old Bram', 'lettuce', 4, 0.45, 38, 2, null],
-  [4, 17, 'Cottage tea room', 'tulip', 3, 0.5, 60, 3, ['rose', 1]],
+  [4, 17, 'Cottage tea room', 'tulip', 3, 0.5, 60, 3, ['moonpetal', 1]],
   [8, 22, 'Greengrocer Ilse', 'pea', 8, 0.45, 40, 2, null],
   [9, 42, 'Orchard cooperative', 'apple', 10, 0.5, 120, 4, null],
   [11, 27, 'Pie festival', 'strawberry', 6, 0.55, 95, 4, ['pumpkin', 1]],
   [14, 32, 'Hotel Lindenhof', 'tomato', 8, 0.5, 90, 3, null],
-  [18, 33, 'Lavender soap guild', 'lavender', 4, 0.55, 110, 4, ['moonpetal', 1]],
+  [18, 33, 'Lavender soap guild', 'lavender', 4, 0.55, 110, 4, ['lettuce', 3]],
   [22, 38, 'Sunrise bakery', 'sunflower', 3, 0.5, 80, 3, null],
   [24, 44, 'Harvest market', 'pumpkin', 3, 0.5, 140, 5, ['emberGourd', 1]],
   [30, 44, 'Winter feast', 'cabbage', 3, 0.5, 90, 3, null],
