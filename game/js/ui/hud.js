@@ -70,6 +70,7 @@ export function createHud(G) {
   function renderDock(s) {
     els.tools.innerHTML = TOOLS.map((t) => `<button data-tool="${t.id}" class="${G.tool === t.id ? 'on' : ''}" title="${esc(t.label)}: ${esc(t.hint)}">${icon(t.id, 26)}<span>${t.label}</span><kbd>${t.key}</kbd></button>`).join('');
     const have = SPECIES_IDS.filter((id) => (s.seeds[id] ?? 0) > 0);
+    if (!have.includes(G.seed)) G.seed = have[0] ?? null; // a seed is always in hand while any remain
     els.seeds.innerHTML = `<h3>Seeds <kbd>Tab</kbd></h3><div class="chips">${have.length ? have.map((id) => `<button data-seed="${id}" class="chip ${G.seed === id ? 'on' : ''}" title="${esc(SPECIES[id].name)}: ${esc(SPECIES[id].season)}"><img alt="" src="${G.portraits.portrait(id, 0.5)}"><span>${esc(SPECIES[id].name)}</span><b>${s.seeds[id]}</b></button>`).join('') : '<em>No seeds: visit the market (M)</em>'}</div>`;
     const crops = Object.keys(s.harvest).filter((id) => harvestCount(s, id) > 0);
     els.basket.innerHTML = `<h3>Basket</h3><div class="chips">${crops.length ? crops.map((id) => `<button data-crop="${id}" class="chip" title="${esc(SPECIES[id].name)}: quality ${pct(harvestQuality(s, id))}%"><img alt="" src="${G.portraits.portrait(id, 1)}"><span>${esc(SPECIES[id].name)}</span><b>${harvestCount(s, id)}</b></button>`).join('') : '<em>Nothing harvested yet</em>'}</div>`;

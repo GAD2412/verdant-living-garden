@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { standard } from './materials.js';
 import { mulberry32 } from '../sim/rng.js';
+import { heightOf } from '../sim/layout.js';
 
 class Pool {
   constructor(scene, geo, mat, size) {
@@ -42,7 +43,8 @@ export function buildParticles(scene) {
   out.petals = (at, color, n = 6) => { for (let i = 0; i < n; i++) { const it = leaves.spawn({ pos: at.clone(), vel: new THREE.Vector3((rnd() - 0.5) * 0.8, 0.7 + rnd(), (rnd() - 0.5) * 0.8), ttl: 1.6, age: 0, grav: 1.3, scale: 0.8 + rnd() * 0.6, spin: rnd() * 6 }); it.color = color; } };
 
   const white = new THREE.Color();
-  out.update = (dt, time, camTarget, groundH) => {
+  out.update = (dt, time, camTarget) => {
+    const groundH = (x, z) => heightOf(Math.max(0, Math.floor(z)));
     for (const pool of pools) {
       for (let i = 0; i < pool.size; i++) {
         const it = pool.items[i];

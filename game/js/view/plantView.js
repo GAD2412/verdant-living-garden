@@ -59,11 +59,11 @@ export function buildPlantView(world) {
       if (view.overlay) { const mm = clamp(moist, 0, 1); c.copy(OVER_DRY).lerp(new THREE.Color(0.35, 0.78, 0.5), clamp(mm * 2, 0, 1)).lerp(OVER_WET, clamp((mm - 0.5) * 2, 0, 1)); }
       else { c.copy(DRY).lerp(WET, clamp(moist * 1.15, 0, 1)); if (!t.prep) c.lerp(WEEDY, 0.38); if (t.n > 0.6) c.multiplyScalar(0.92); }
       world.soil.setColorAt(n, c);
-      if (t.weeds > 0.2 && tuft + 3 < PLOT_TILES.length * 4) {
-        const cnt = 1 + Math.floor(t.weeds * 3);
+      if (t.weeds > 0.45 && tuft + 3 < PLOT_TILES.length * 4) {
+        const cnt = 1 + Math.floor(t.weeds * 1.6);
         for (let k = 0; k < cnt; k++) {
           p.set(x + 0.18 + hash01(tile, k, 1) * 0.64, h + 0.1, y + 0.18 + hash01(tile, k, 2) * 0.64);
-          q.setFromAxisAngle(UP, hash01(tile, k, 3) * 6.28); const sc = 0.6 + t.weeds * 0.9; s.set(sc, sc, sc);
+          q.setFromAxisAngle(UP, hash01(tile, k, 3) * 6.28); const sc = 0.55 + t.weeds * 0.55; s.set(sc, sc, sc);
           world.tuft.setMatrixAt(tuft++, m4.compose(p, q, s));
         }
       }

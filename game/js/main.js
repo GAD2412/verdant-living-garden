@@ -30,7 +30,9 @@ const stage = buildStage(document.getElementById('stage'));
 const world = buildWorld(stage.scene);
 Object.assign(G, { stage, world, plants: buildPlantView(world), fauna: buildFauna(stage.scene), parts: buildParticles(stage.scene), gardener: buildGardener() });
 stage.scene.add(G.gardener);
+G.gardener.scale.setScalar(1.4);
 G.gardener.position.set(G.gp.x, heightOf(3), G.gp.z);
+stage.zoomGoal = stage.zoom = 1.3;
 setTool(G.gardener, G.tool);
 G.portraits = createPortraits(stage.renderer);
 
@@ -103,7 +105,7 @@ function frame(now) {
     uniforms.uTime.value = G.time;
     G.plants.sync(G.state, G.time, dt);
     G.fauna.sync(G.state, G.time, dt, G.weather);
-    G.parts.update(dt, G.time, stage.follow, G.gardener.position.y);
+    G.parts.update(dt, G.time, stage.follow);
     stage.update(dt);
   }
   stage.render();

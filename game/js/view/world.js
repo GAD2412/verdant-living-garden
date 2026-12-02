@@ -194,7 +194,7 @@ export function buildWorld(scene) {
 
 function tuftGeometry() {
   const b = new GeoBuilder();
-  for (let i = 0; i < 5; i++) b.leaf(V(0, 0, 0), i * 1.26, 1.1, 0.22, 0.03, 0.4, col(0x4a7a32), col(0x8cb858));
+  for (let i = 0; i < 5; i++) b.leaf(V(0, 0, 0), i * 1.26, 0.95, 0.2, 0.03, 0.55, col(0x6b6a34), col(0xb5a65a));
   return b.bake();
 }
 

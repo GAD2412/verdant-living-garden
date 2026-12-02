@@ -47,7 +47,7 @@ export function water(state, i) {
   if (!t || !t.prep) return fail('nothing to water');
   if (state.can.water < 1) return fail('can empty');
   if (!spend(state, 'water')) return fail('too tired');
-  const amount = Math.min(state.can.water, 2);
+  const amount = 1;
   state.can.water -= amount;
   t.m = clamp(t.m + amount / CAP_UNITS * 1.1, 0, 1.2);
   return { ok: true, amount };

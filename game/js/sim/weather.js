@@ -35,7 +35,7 @@ const LABELS = { storm: 'Storm', rainy: 'Rainy spell', coldSnap: 'Cold snap', he
 
 export function weatherOf(seed, day) {
   const season = seasonOf(day);
-  const baseT = 14 + 13 * Math.sin((2 * Math.PI * (((day - 1) % YEAR_DAYS) + 1 - 6.5)) / YEAR_DAYS);
+  const baseT = 14 + 13 * Math.sin((2 * Math.PI * (((day - 1) % YEAR_DAYS) + 1 - 3.5)) / YEAR_DAYS);
   const event = spellFor(seed, day);
   let temp = baseT + (hash01(seed, day, 1) - 0.5) * 5;
   let rain = hash01(seed, day, 2) < RAIN_CHANCE[season] ? 0.3 + 0.7 * hash01(seed, day, 3) : 0;
