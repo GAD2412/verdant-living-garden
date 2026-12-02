@@ -14,6 +14,12 @@ import { FESTIVAL_DAY } from '../sim/game.js';
 import { TOOLS } from '../controller.js';
 import { icon, weatherIcon } from './icons.js';
 import { xyOf, KIND } from '../sim/layout.js';
+import { plan } from '../sim/irrigation.js';
+import { headline } from '../sim/advice.js';
+import { seasonStrip } from './seasonStrip.js';
+import { orderBoard } from './orderBoard.js';
+import { cropCard } from './cropCard.js';
+import { soilSection } from './soilSection.js';
 
 const $ = (id) => document.getElementById(id);
 const pct = (v) => Math.round(v * 100);
@@ -23,30 +29,24 @@ export const meter = (v, cls = '') => `<span class="meter ${cls}"><i style="widt
 export const fitClass = (v) => (v > 0.75 ? 'good' : v > 0.45 ? 'ok' : 'bad');
 
 export function createHud(G) {
-  const els = { almanac: $('almanac'), purse: $('purse'), objective: $('objective'), menu: $('menu'), tip: $('tip'), banner: $('banner'), toasts: $('toasts'), tools: $('tools'), seeds: $('seeds'), basket: $('basket') };
+  const els = { section: $('section'), strip: $('strip'), orders: $('orders'), almanac: $('almanac'), purse: $('purse'), objective: $('objective'), menu: $('menu'), tip: $('tip'), banner: $('banner'), toasts: $('toasts'), tools: $('tools'), seeds: $('seeds'), basket: $('basket') };
 
   function objectiveText(s) {
     const planted = Object.keys(s.plants).length;
     if (s.status === 'won') return { head: 'The Grand Bloom Festival', body: `${s.festival.title}: ${s.festival.stars} of 3 stars` };
     const order = openOrders(s).sort((a, b) => a.due - b.due)[0];
     if (!planted && !Object.keys(s.harvest).length) return { head: 'Wake the garden', body: 'Dig a bed (2), sow a seed (3), then water it (4).' };
-    if (order) {
-      const have = harvestCount(s, order.item);
-      return { head: `${order.who} wants ${order.qty} ${SPECIES[order.item].name}`, body: `by day ${order.due} (${Math.max(0, order.due - s.day)}d left). In basket: ${have}/${order.qty}.` };
-    }
-    return { head: 'Restore the sanctuary', body: `${Math.max(0, FESTIVAL_DAY - s.day + 1)} days to the Grand Bloom Festival: grow many species and keep them flowering.` };
+    const h = headline(s, G.micro);
+    return { head: { frost: 'Frost warning', harvest: 'Harvest time', water: 'Water today', order: 'An order is due', rain: 'Rain will help', calm: 'Steady day' }[h.kind], body: h.text, kind: h.kind };
   }
 
   function renderAlmanac(s) {
-    const day = shownDay(s), season = seasonOf(day), d = dayInSeason(day);
-    const w = G.weather, tmr = forecastFor(s.seed, day, 1);
-    const pips = SEASONS.map((n, k) => `<span class="pip s${k} ${k === season ? 'on' : k < season ? 'past' : ''}" title="${n}"></span>`).join('');
+    const day = shownDay(s), w = G.weather, tmr = forecastFor(s.seed, day, 1);
     els.almanac.innerHTML = `
-      <div class="al-top"><b class="season s${season}">${SEASONS[season]}</b><span>Day ${d} of ${SEASON_DAYS}</span></div>
-      <div class="pips">${pips}</div>
-      <div class="al-weather">${icon(weatherIcon(w), 26)}<span><b>${w.label}</b> ${Math.round(w.temp)}°C, night ${Math.round(w.nightMin)}°</span></div>
-      <div class="al-next">${icon(weatherIcon(tmr), 18)} Tomorrow: ${tmr.label}, ${Math.round(tmr.temp)}°C${tmr.estimate ? ' <em>(estimate)</em>' : ''}</div>
-      <div class="al-fest">${s.status === 'won' ? 'Festival day!' : `${Math.max(0, FESTIVAL_DAY - s.day + 1)} days to the Grand Bloom`}</div>`;
+      <div class="al-weather">${icon(weatherIcon(w), 30)}<span><b>${w.label}</b> ${Math.round(w.temp)}°C<br>night ${Math.round(w.nightMin)}°C</span></div>
+      <div class="al-next">${icon(weatherIcon(tmr), 20)} Tomorrow: ${tmr.label}, ${Math.round(tmr.temp)}°C${tmr.estimate ? ' <em>(estimate)</em>' : ''}</div>`;
+    els.strip.innerHTML = seasonStrip(s);
+    els.orders.innerHTML = orderBoard(s);
   }
 
   function renderPurse(s) {
@@ -61,7 +61,7 @@ export function createHud(G) {
 
   function renderObjective(s) {
     const o = objectiveText(s);
-    els.objective.innerHTML = `<b>${esc(o.head)}</b><span>${esc(o.body)}</span>`;
+    els.objective.className = 'paper ' + (o.kind ?? ''); els.objective.innerHTML = `<b>${esc(o.head)}</b><span>${esc(o.body)}</span>`;
   }
 
   function renderMenu() {
@@ -82,7 +82,7 @@ export function createHud(G) {
 
   function render() {
     const s = G.state;
-    renderAlmanac(s); renderPurse(s); renderObjective(s); renderMenu(); renderDock(s);
+    renderAlmanac(s); renderPurse(s); renderObjective(s); renderMenu(); renderDock(s); tip();
   }
 
   // ---- hover card
@@ -99,35 +99,55 @@ export function createHud(G) {
 
   // Legend for the soil cutaway: shown only in the water overlay
   const legend = document.createElement('div'); legend.id = 'legend'; legend.hidden = true;
-  legend.innerHTML = '<b>Soil cutaway</b><span><i style="background:linear-gradient(90deg,#d8a860,#2a78c8)"></i>deep water: dry → full</span><span>surface strip: <i style="background:#f08a30"></i>dry <i style="background:#5fd0e8"></i>good <i style="background:#9a5ad0"></i>waterlogged</span><span><u></u>roots: longer = deeper-rooted</span>';
+  legend.innerHTML = '<b>Irrigation view</b><span>arrows: water flowing downstream, thicker = more</span><span>beds: <i style="background:#f08a30"></i>too dry <i style="background:#4fd070"></i>in its ideal range <i style="background:#2a6ae0"></i>waterlogged</span><span>green arrow: bed being watered tonight</span>';
   document.body.appendChild(legend);
+
+  // whether a bed's soil lands inside the crop's ideal band: the reason to open, close or ease a gate
+  const verdict = (id, m) => { if (!id || m == null) return ''; const sp = SPECIES[id]; return m < sp.moist[1] ? '<b class="v dry">dry</b>' : m > sp.moist[2] ? '<b class="v wet">wet</b>' : '<b class="v ok">ideal</b>'; };
+
+  // The plant the card describes: the hovered one, else the one the gardener last worked on, else the nearest within three tiles.
+  function focusTile() {
+    const s = G.state, h = G.hover;
+    if (h && h.check && !h.check.gate && s.plants[h.tile]) return h.tile;
+    if (G.focus != null && s.plants[G.focus]) return G.focus;
+    let best = null, bd = 9;
+    for (const k of Object.keys(s.plants)) { const [x, y] = xyOf(+k), d = (x + 0.5 - G.gp.x) ** 2 + (y + 0.5 - G.gp.z) ** 2; if (d < bd) { bd = d; best = +k; } }
+    return best;
+  }
 
   function tip() {
     const h = G.hover, s = G.state;
-    if (!h || !h.check) { els.tip.hidden = true; return; }
-    const i = h.tile, t = s.tiles[i], pl = s.plants[i], tool = TOOLS.find((x) => x.id === G.tool);
+    const hovering = h && h.check;
     let html = '';
-    if (h.check.gate) {
+    if (hovering && h.check.gate) {
       const id = h.check.gate, cur = s.gates[id], next = cur === 1 ? 0.5 : cur === 0.5 ? 0 : 1, nm = (v) => (v === 1 ? 'open' : v === 0.5 ? 'half open' : 'closed');
       const pv = G.hoverGate;
-      const rows = (pv?.rows ?? []).filter((r) => Math.abs(r.after - r.before) > 0.01).slice(0, 6);
+      const rows = (pv?.rows ?? []).filter((r) => Math.abs(r.after - r.before) > 0.01).slice(0, 4);
       const asIs = rows.length ? soilTomorrow(null) : null, changed = rows.length ? soilTomorrow({ [id]: next }) : null; // tomorrow's soil with the gate as it is and as it would be
-      html = `<h4>${icon('flow', 20)} Gate ${id}: ${nm(cur)} → ${nm(next)}</h4>${rows.length ? `<ul class="rows">${rows.map((r) => `<li><span>${r.plant ? esc(SPECIES[r.plant].name) : 'Bed ' + xyOf(r.tile).join(',')}</span><b class="${r.after > r.before ? 'up' : 'down'}">${r.before.toFixed(1)} → ${r.after.toFixed(1)} water</b><em>soil tomorrow ${pc(asIs[r.tile]?.m)} → ${pc(changed[r.tile]?.m)}</em></li>`).join('')}</ul><p class="small">Water units per day delivered downstream, and the surface moisture each bed ends up with tomorrow (a forecast of tonight's rules).</p>` : '<p class="small">No beds downstream change today.</p>'}`;
+      const now = plan(s), then = plan(s, { [id]: next }), saved = now.drawn - then.drawn;
+      html = `<h4>${icon('flow', 20)} Gate ${id}: ${nm(cur)} → ${nm(next)}</h4><p class="trade ${saved > 0.4 ? 'save' : saved < -0.4 ? 'spend' : ''}">Reservoir draw tonight: ${now.drawn.toFixed(1)} → ${then.drawn.toFixed(1)} units${saved > 0.4 ? ` (saves ${saved.toFixed(1)})` : saved < -0.4 ? ` (uses ${(-saved).toFixed(1)} more)` : ''}. Reservoir holds ${Math.round(s.reservoir.level)}.</p>${rows.length ? `<ul class="rows">${rows.map((r) => `<li><span>${r.plant ? esc(SPECIES[r.plant].name) : 'Bed ' + xyOf(r.tile).join(',')}</span><b class="${r.after > r.before ? 'up' : 'down'}">${r.before.toFixed(1)} → ${r.after.toFixed(1)} water</b><em>soil tomorrow: ${pc(asIs[r.tile]?.m)} ${verdict(r.plant, asIs[r.tile]?.m)} → ${pc(changed[r.tile]?.m)} ${verdict(r.plant, changed[r.tile]?.m)}</em></li>`).join('')}</ul><p class="small">Water units per night, and each bed's surface moisture tomorrow against its crop's ideal range (forecast of tonight's rules).</p>` : '<p class="small">No beds downstream change today.</p>'}`;
     } else {
+      const i = hovering && (s.plants[h.tile] || s.tiles[h.tile]) ? h.tile : focusTile();
+      const pl = s.plants[i], t = s.tiles[i], tool = TOOLS.find((x) => x.id === G.tool);
+      if (i == null) { els.tip.hidden = true; return; }
       if (pl) {
-        const sp = SPECIES[pl.sp], c = conditions(s, G.micro, G.weather, i), st = stageOf(sp, pl.p);
-        const worst = Object.entries(c.fits).sort((a, b) => a[1] - b[1])[0];
-        const tm = G.overlay ? soilTomorrow(null)[i] : null;
-        html += `<h4>${esc(sp.name)} <small>${esc(st.name)}${pl.p >= 1 ? ', ripe' : ''}</small></h4>${tm ? `<p class="small">Tomorrow: surface ${pc(t.m)} → ${pc(tm.m)}, deep ${pc(t.d)} → ${pc(tm.d)}</p>` : ''}
-          <div class="fits">${Object.entries(c.fits).map(([k, v]) => `<div><span>${k}</span>${meter(v, fitClass(v))}</div>`).join('')}</div>
-          <p class="small">${worst[1] < 0.7 ? `Growth is held back: ${CAUSE_TEXT[worst[0]](c, sp)}.` : 'Growing well.'}${pl.pests > 0.2 ? ' Pests are feeding on it.' : ''} ${(ROOT[pl.sp] ?? 0.4) >= 0.7 ? 'Deep roots: it drinks from the deep soil.' : (ROOT[pl.sp] ?? 0.4) <= 0.3 ? 'Shallow roots: needs surface water.' : 'Medium roots.'}</p>`;
+        html = cropCard({ s, i, micro: G.micro, weather: G.weather, tomorrow: soilTomorrow(null), delivered: plan(s).delivered.get(i) ?? 0, overlay: false });
       } else if (t) {
-        html += `<h4>${t.prep ? 'Prepared bed' : 'Wild ground'}</h4><div class="fits"><div><span>surface</span>${meter(t.m, 'water')}</div><div><span>deep</span>${meter(t.d ?? 0, 'water')}</div><div><span>nutrients</span>${meter(t.n, 'good')}</div><div><span>weeds</span>${meter(t.weeds, 'bad')}</div></div>`;
-      } else html += `<h4>${KIND[i] === 'o' ? 'Orchard bed' : 'Path'}</h4>`;
-      const c = h.check;
-      html += `<p class="act ${c.ok ? 'ok' : 'no'}">${tool ? esc(tool.label) : ''}: ${c.look ? 'click to open its page' : c.ok ? (c.refill ? 'the gardener will refill the can first' : 'ready') : esc(c.reason ?? 'not now')}</p>`;
+        html = `<h4>${t.prep ? 'Prepared bed' : 'Wild ground'}</h4><div class="fits"><div><span>surface</span>${meter(t.m, 'water')}</div><div><span>deep</span>${meter(t.d ?? 0, 'water')}</div><div><span>nutrients</span>${meter(t.n, 'good')}</div><div><span>weeds</span>${meter(t.weeds, 'bad')}</div></div>`;
+      } else html = `<h4>${KIND[i] === 'o' ? 'Orchard bed' : 'Path'}</h4>`;
+      if (hovering && h.tile === i) {
+        const c = h.check;
+        html += `<p class="act ${c.ok ? 'ok' : 'no'}">${tool ? esc(tool.label) : ''}: ${c.look ? 'click to open its page' : c.ok ? (c.refill ? 'the gardener will refill the can first' : 'ready') : esc(c.reason ?? 'not now')}</p>`;
+      }
     }
-    els.tip.innerHTML = html; els.tip.hidden = false;
+    els.tip.innerHTML = html; els.tip.hidden = !html;
+    // irrigation view: a large soil section of the focused bed (surface and deep water, ideal band, roots, tonight's inflow, tomorrow)
+    const f = G.overlay ? focusTile() : null;
+    if (f != null && s.plants[f]) {
+      const pl = s.plants[f], sp = SPECIES[pl.sp], tm = soilTomorrow(null)[f];
+      els.section.innerHTML = `<h4><img alt="" src="${produce(pl.sp)}">${esc(sp.name)}: soil section</h4>${soilSection(s.tiles[f], pl, tm, plan(s).delivered.get(f) ?? 0)}<p class="small">Blue = water held now, yellow ticks = tomorrow. Dashed green lines bound the moisture ${esc(sp.name.toLowerCase())} likes. The root line shows how deep it reaches.</p>`;
+      els.section.hidden = false;
+    } else els.section.hidden = true;
   }
 
   // ---- feedback

@@ -5,15 +5,15 @@
 import { playDay } from './autoplay.js';
 import { newGame } from '../sim/game.js';
 import { xyOf, GATES, idx } from '../sim/layout.js';
-import { SPECIES, isBlooming } from '../sim/species.js';
+import { SPECIES, ROOT, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
 import { walkable, inReach } from '../walk.js';
 
 const SCENES = {
-  garden: { day: 30, zoom: 2.2, crop: 'dense', shift: [0.3, 1.2], tool: 'water', act: 'water' },
+  garden: { day: 30, zoom: 2.2, crop: 'dense', shift: [0, 0], tool: 'water', act: 'water' },
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
   diary: { day: 33, zoom: 2.4, crop: 'dense', tool: 'hand', sheet: 'diary', bed: ['tomato', 'pumpkin', 'strawberry', 'sunflower'] },
-  planner: { day: 20, zoom: 2.4, crop: 'dense', tool: 'hand', overlay: true, gate: 'c' },
+  planner: { day: 20, zoom: 1.75, at: [14, 9.6], tool: 'hand', overlay: true, gate: 'c', focusNear: 'c' },
   festival: { day: 49, zoom: 2.3, at: [25.6, 20.4], tool: 'hand', sheet: 'festival' },
 };
 
@@ -28,7 +28,7 @@ function densest(s, southOpen = false) {
   // a low crop (strawberry, lettuce...) with open path on its far side: the gardener stands there facing the camera, visible over it
   const LOW = new Set(['strawberry', 'lettuce', 'carrot', 'radish', 'cabbage', 'tulip', 'fern']);
   const clear = (x, y) => [-1, 0, 1].every((dx) => [0, 1].every((dy) => { const p = s.plants[idx(x + dx, y + dy)]; return !p || LOW.has(p.sp); })); // nothing tall between the camera and the gardener
-  const cand = southOpen ? all.filter(([i, x, y]) => LOW.has(s.plants[i].sp) && walkable(idx(x, y - 1)) && inReach(idx(x, y - 1), idx(x, y)) && clear(x, y)) : all;
+  const cand = southOpen ? all.filter(([i, x, y]) => walkable(idx(x + 1, y)) && !s.plants[idx(x + 1, y)] && inReach(idx(x + 1, y), idx(x, y))) : all; // the gardener stands beside the bed on an empty tile, in three-quarter view
   const near = ([, x, y]) => at.filter(([, a, b]) => Math.abs(a - x) <= 3 && Math.abs(b - y) <= 3).map((q) => s.plants[q[0]]);
   const score = (q) => { const n = near(q); return new Set(n.filter(showy).map((p) => p.sp)).size * 4 + n.length * 0.3; };
   return cand.map((q) => [q[0], score(q)]).sort((a, b) => b[1] - a[1])[0]?.[0];
@@ -48,12 +48,18 @@ export function installShots(G, { derive, sheets, hud, control }) {
   if (scene.at) { G.gp.x = scene.at[0] - 0.5; G.gp.z = scene.at[1] - 2.2; G.stage.follow.set(scene.at[0], 0, scene.at[1]); }
   if (target != null) {
     const [x, y] = xyOf(+target);
-    // a watering gardener stands on the far (north) side of a low bed, facing the camera: the nearest walkable tile there
-    const front = scene.act ? [[0, -1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1]].map(([dx, dy]) => [x + dx, y + dy]).find(([a, b]) => walkable(idx(a, b)) && inReach(idx(a, b), +target)) : null;
+    // a watering gardener stands beside the bed (east first), on an empty walkable tile in reach
+    const front = scene.act ? [[1, 0], [-1, 0], [1, -1], [-1, -1], [0, -1], [0, 1]].map(([dx, dy]) => [x + dx, y + dy]).find(([a, b]) => walkable(idx(a, b)) && inReach(idx(a, b), +target)) : null;
     G.gp.x = (front ? front[0] : x + 1.5) + 0.5; G.gp.z = (front ? front[1] : y - 0.4) + 0.5; G.stage.follow.set(G.gp.x, 3, G.gp.z);
   }
   if (scene.shift) G.camShift = scene.shift;
   G.tool = scene.tool; setTool(G.gardener, scene.tool);
+  if (scene.focusNear) {
+    // the crop the soil section describes: the deepest-rooted plant (then the most grown) within five tiles of the gate under discussion
+    const g = GATES.find((q) => q.id === scene.focusNear);
+    const near = Object.keys(s.plants).map(Number).filter((i) => { const [x, y] = xyOf(i); return Math.abs(x - g.x) <= 5 && Math.abs(y - g.y) <= 5; });
+    G.focus = near.sort((a, b) => (ROOT[s.plants[b].sp] ?? 0) - (ROOT[s.plants[a].sp] ?? 0) || s.plants[b].p - s.plants[a].p)[0];
+  }
   if (scene.overlay) G.ui.toggleOverlay();
   G.stage.zoomGoal = G.stage.zoom = scene.zoom;
   if (scene.gate) { const g = GATES.find((q) => q.id === scene.gate); control.setHover(idx(g.x, g.y)); } // the controller derives the real preview

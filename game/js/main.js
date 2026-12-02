@@ -19,6 +19,7 @@ import { uniforms } from './view/materials.js';
 import { createController } from './controller.js';
 import { createHelper } from './helper.js';
 import { buildFestival } from './view/festival.js';
+import { buildFlowArrows } from './view/flowArrows.js';
 import { createHud } from './ui/hud.js';
 import { createSheets } from './ui/sheets.js';
 import { audio } from './audio.js';
@@ -91,6 +92,7 @@ addEventListener('resize', () => stage.resize());
 derive(); hud.render(); G.dirty = false;
 G.start = { idx: idx(7, 3) };
 G.helper = createHelper(G);
+G.arrows = buildFlowArrows(stage.scene);
 G.festival = buildFestival(stage.scene, G.parts);
 installShots(G, { derive, sheets, hud, control });
 window.__G = G;
@@ -108,6 +110,7 @@ function frame(now) {
     animateGardener(G.gardener, dt, G.gp.speed, G.time);
     stage.follow.set(G.gp.x + (G.camShift?.[0] ?? 0), G.gardener.position.y, G.gp.z + (G.camShift?.[1] ?? 0)); // camShift is only used to frame screenshot scenes
     uniforms.uTime.value = G.time;
+    G.arrows.sync(G.state, G.irrigation, G.overlay, G.time);
     G.plants.sync(G.state, G.time, dt);
     G.fauna.sync(G.state, G.time, dt, G.weather);
     G.parts.update(dt, G.time, stage.follow);

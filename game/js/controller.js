@@ -144,6 +144,7 @@ export function createController(G) {
 
   function apply(task) {
     const i = task.tile, s = G.state;
+    if (i >= 0 && s.plants[i]) G.focus = i; // the crop card follows the bed the gardener is working on
     if (task.type === 'refill') {
       const r = A.refill(s);
       if (r.ok) { audio.refill(); G.parts.splash(tmp.set(G.gp.x, gardener.position.y + 0.2, G.gp.z), 8); say('Watering can refilled', 'good'); } else { audio.deny(); say(r.reason ?? 'Nothing to refill', 'warn'); }

@@ -1,7 +1,7 @@
 // The daily tick and the campaign. advanceDay is the only place time moves; everything it does is deterministic in
 // (state, seed), so forecast() can clone the state and run it ahead to predict real outcomes.
 
-import { SPECIES } from './species.js';
+import { SPECIES, stageOf } from './species.js';
 import { weatherOf, seasonOf, SEASON_DAYS, YEAR_DAYS, reservoirRecharge, SEASONS } from './weather.js';
 import { computeMicro } from './microclimate.js';
 import { applyIrrigation } from './irrigation.js';
@@ -45,9 +45,13 @@ export function newGame(seed) {
 export function advanceDay(state) {
   const today = state.day;
   const wToday = weatherOf(state.seed, today);
-  const report = { day: today, weather: wToday, grown: [], died: [], harvestable: [], ripened: [], pests: [], events: [], water: 0, startMoney: state.money };
+  const report = { day: today, weather: wToday, grown: [], died: [], harvestable: [], ripened: [], pests: [], events: [], water: 0, startMoney: state.money, hurt: [], recovered: [], soil: { dry: { before: 0, after: 0 }, ideal: { before: 0, after: 0 }, wet: { before: 0, after: 0 }, surfaceBefore: 0, surfaceAfter: 0, deepBefore: 0, deepAfter: 0, n: 0 } };
   const micro = computeMicro(state);
   const before = Object.fromEntries(Object.entries(state.plants).map(([k, p]) => [k, SPECIES[p.sp].bloom && p.p]));
+  // what the day brought in, and the state of every planted bed at the evening bell: the night report compares it with the morning
+  const ds = state.dayStart ?? { money: state.money, deliveries: 0, harvested: 0 };
+  report.income = state.money - ds.money; report.orders = state.stats.deliveries - ds.deliveries; report.picked = state.stats.harvested - ds.harvested;
+  const eve = Object.fromEntries(Object.entries(state.plants).map(([k, p]) => [k, { p: p.p, health: p.health, stage: stageOf(SPECIES[p.sp], p.p).name, m: state.tiles[k].m, d: state.tiles[k].d }]));
   const irr = applyIrrigation(state);
   report.water = irr.drawn;
   rainfall(state, wToday, micro);
@@ -74,6 +78,18 @@ export function advanceDay(state) {
       state.stats.bloomed[pl.sp] = (state.stats.bloomed[pl.sp] ?? 0) + 1;
     }
   }
+  // the night's verdict per bed: stage changes, health swings and where the soil ended up against each crop's ideal band
+  report.rain = wToday.rain;
+  for (const [k, e] of Object.entries(eve)) {
+    const pl = state.plants[k]; if (!pl) continue;
+    const sp = SPECIES[pl.sp], st = stageOf(sp, pl.p).name, t = state.tiles[k];
+    if (st !== e.stage) report.grown.push({ tile: Number(k), sp: pl.sp, from: e.stage, to: st, pFrom: e.p, pTo: pl.p });
+    if (pl.health - e.health < -0.1) report.hurt.push({ tile: Number(k), sp: pl.sp, from: e.health, to: pl.health });
+    else if (pl.health - e.health > 0.1) report.recovered.push({ tile: Number(k), sp: pl.sp, from: e.health, to: pl.health });
+    const band = (m) => (m < sp.moist[1] ? 'dry' : m > sp.moist[2] ? 'wet' : 'ideal');
+    report.soil[band(e.m)].before++; report.soil[band(t.m)].after++;
+    report.soil.surfaceBefore += e.m; report.soil.surfaceAfter += t.m; report.soil.deepBefore += e.d; report.soil.deepAfter += t.d; report.soil.n++;
+  }
   recordDay(state, wToday);
   // Weeds creep back; mulch smothers them and slowly breaks down.
   for (const i of PLOT_TILES) {
@@ -95,6 +111,7 @@ export function advanceDay(state) {
   report.tomorrow = w2;
   report.newSeason = seasonOf(state.day) !== seasonOf(today) ? SEASONS[seasonOf(state.day)] : null;
   report.moneyDelta = state.money - report.startMoney;
+  state.dayStart = { money: state.money, deliveries: state.stats.deliveries, harvested: state.stats.harvested };
   for (const [k, p] of Object.entries(state.plants)) if (p.p >= 1) report.harvestable.push({ tile: Number(k), sp: p.sp });
   if (state.day > FESTIVAL_DAY && state.status === 'playing') finishCampaign(state);
   return report;

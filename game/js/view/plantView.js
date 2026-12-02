@@ -11,9 +11,9 @@ import { hash01, clamp } from '../sim/rng.js';
 
 // Colour(r,g,b) is linear: the palette is given as sRGB hex so soil is the warm brown it looks like on screen
 const DRY = new THREE.Color(0x8a5a38), WET = new THREE.Color(0x3b271c), WEEDY = new THREE.Color(0x6b6f36);
-const OVER_DRY = new THREE.Color(0.9, 0.62, 0.28), OVER_WET = new THREE.Color(0.1, 0.38, 0.85);
+const OVER_DRY = new THREE.Color(0xf08a30), OVER_OK = new THREE.Color(0x4fd070), OVER_WET = new THREE.Color(0x2a6ae0);
 // Visual size per species (not tied to the tile footprint: a bush may spill over its bed edge; navigation and picking use tiles)
-const VIS = { tomato: 2.0, strawberry: 2.1, pumpkin: 2.0, sunflower: 1.5, lavender: 1.8, rose: 1.6, carrot: 1.6, radish: 1.7, lettuce: 1.6, cabbage: 1.5, tulip: 1.6, pea: 1.4, fern: 1.5 };
+const VIS = { tomato: 1.25, strawberry: 1.3, pumpkin: 1.25, sunflower: 1.1, lavender: 1.2, rose: 1.2, carrot: 1.25, radish: 1.25, lettuce: 1.25, cabbage: 1.15, tulip: 1.2, pea: 1.1, fern: 1.2 };
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -26,11 +26,6 @@ export function buildPlantView(world) {
   const netGeo = new THREE.BoxGeometry(0.92, 0.5, 0.92);
   const netMesh = new THREE.InstancedMesh(netGeo, new THREE.MeshStandardMaterial({ color: 0xf4f4ee, transparent: true, opacity: 0.28, roughness: 1, depthWrite: false }), PLOT_TILES.length);
   netMesh.count = 0; netMesh.renderOrder = 3; group.add(netMesh);
-  // soil cutaway (inspection mode only): a window on each bed's south edge showing deep water, surface water and root reach
-  const cutBox = new THREE.BoxGeometry(1, 1, 1);
-  const mkCut = (n, color) => { const m = new THREE.InstancedMesh(cutBox, new THREE.MeshBasicMaterial({ color }), n); m.count = 0; m.renderOrder = 4; m.frustumCulled = false; group.add(m); return m; };
-  const cut = { back: mkCut(PLOT_TILES.length, 0x4a3022), deep: mkCut(PLOT_TILES.length, 0xffffff), top: mkCut(PLOT_TILES.length, 0xffffff), root: mkCut(PLOT_TILES.length * 3, 0xfff6e0) };
-  const put = (mesh, k, x, y, z, w, h, d) => { m4.compose(p.set(x, y, z), q.identity(), s.set(w, h, d)); mesh.setMatrixAt(k, m4); };
   // "ripe" markers: the real produce icon bobbing over every plant that is ready to pick (reads the plant's progress, changes nothing)
   const ripeTex = new Map(), ripe = new Map();
   const texFor = (id) => { if (!ripeTex.has(id)) { const t = new THREE.TextureLoader().load(produce(id)); t.colorSpace = THREE.SRGBColorSpace; ripeTex.set(id, t); } return ripeTex.get(id); };
@@ -77,7 +72,12 @@ export function buildPlantView(world) {
     PLOT_TILES.forEach((tile, n) => {
       const t = state.tiles[tile], [x, y] = xyOf(tile), h = heightOf(y);
       const moist = clamp(t.m, 0, 1);
-      if (view.overlay) { const mm = clamp(moist, 0, 1); c.copy(OVER_DRY).lerp(new THREE.Color(0.35, 0.78, 0.5), clamp(mm * 2, 0, 1)).lerp(OVER_WET, clamp((mm - 0.5) * 2, 0, 1)); }
+      if (view.overlay) {
+        // colour = condition for the crop in this bed: orange below its ideal band, green inside it, blue above it (empty beds: by moisture)
+        const sp = state.plants[tile] && SPECIES[state.plants[tile].sp], lo = sp ? sp.moist[1] : 0.3, hi = sp ? sp.moist[2] : 0.6;
+        if (moist < lo) c.copy(OVER_DRY).lerp(OVER_OK, clamp(moist / lo, 0, 1) ** 2); else if (moist <= hi) c.copy(OVER_OK); else c.copy(OVER_OK).lerp(OVER_WET, clamp((moist - hi) / 0.2, 0, 1));
+        if (!sp) c.lerp(DRY, 0.55);
+      }
       else { c.copy(DRY).lerp(WET, clamp(moist * 1.15, 0, 1)); if (!t.prep) c.lerp(WEEDY, 0.38); if (t.n > 0.6) c.multiplyScalar(0.92); }
       world.soil.setColorAt(n, c);
       if (t.weeds > 0.45 && tuft + 3 < PLOT_TILES.length * 4) {
@@ -95,26 +95,6 @@ export function buildPlantView(world) {
     world.mulchMesh.count = mulch; world.mulchMesh.instanceMatrix.needsUpdate = true;
     netMesh.count = nets; netMesh.instanceMatrix.needsUpdate = true;
     world.soil.instanceColor.needsUpdate = true;
-    // cutaway windows
-    let nb = 0, nr = 0;
-    if (view.overlay) PLOT_TILES.forEach((tile) => {
-      const t = state.tiles[tile]; if (!t || !t.prep) return;
-      const [x, y] = xyOf(tile), top = heightOf(y) + 0.1, H = 0.55, z = y + 1.02, cx = x + 0.5;
-      put(cut.back, nb, cx, top + H / 2, z, 0.92, H, 0.03);
-      put(cut.deep, nb, cx, top + (H * 0.8 * clamp(t.d, 0, 1)) / 2, z + 0.012, 0.88, Math.max(0.004, H * 0.8 * clamp(t.d, 0, 1)), 0.03);
-      const sh = Math.max(0.01, H * 0.22 * clamp(t.m, 0, 1));
-      put(cut.top, nb, cx, top + H - sh / 2, z + 0.012, 0.88, sh, 0.03);
-      const pl = state.plants[tile];
-      if (pl) for (let k = 0; k < 3; k++) { const reach = (ROOT[pl.sp] ?? 0.4) * (0.35 + 0.65 * Math.min(1, pl.p * 2)); const len = H * (0.25 + 0.65 * reach) * (k === 1 ? 1 : 0.6); put(cut.root, nr++, cx + (k - 1) * 0.2, top + H - len / 2 - 0.02, z + 0.025, 0.05, len, 0.04); }
-      // colour = condition: deep layer tan (dry) to deep blue (full); surface strip orange (dry), cyan (comfortable), violet (waterlogged for this crop)
-      const sp = pl && SPECIES[pl.sp];
-      c.set(0xd8a860).lerp(new THREE.Color(0x2a78c8), clamp(t.d * 1.5, 0, 1)); cut.deep.setColorAt(nb, c);
-      c.set(sp && t.m < sp.moist[0] ? 0xf08a30 : sp && t.m > sp.moist[3] ? 0x9a5ad0 : 0x5fd0e8); cut.top.setColorAt(nb, c);
-      nb++;
-    });
-    if (nb) { cut.deep.instanceColor.needsUpdate = true; cut.top.instanceColor.needsUpdate = true; }
-    for (const k of ['back', 'deep', 'top']) { cut[k].count = nb; cut[k].instanceMatrix.needsUpdate = true; }
-    cut.root.count = nr; cut.root.instanceMatrix.needsUpdate = true;
   };
   return view;
 }

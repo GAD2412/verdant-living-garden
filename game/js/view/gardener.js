@@ -31,9 +31,12 @@ export function buildGardener(who = 'player') {
   for (const x of [-0.09, 0.09]) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), cheek); c.scale.set(1, 0.7, 0.4); c.position.set(x, -0.04, 0.128); head.add(c); }
   const braid = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.16, 3, 6), hairM); braid.position.set(0, -0.1, -0.15); head.add(braid);
   const hair = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), standard(0x6a3a22)); hair.position.set(0, 0.015, -0.015); head.add(hair);
-  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.025, 20), hatMat); brim.position.y = 0.1; brim.castShadow = true; head.add(brim);
-  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.12, 14), hatMat); crown.position.y = 0.17; head.add(crown);
-  const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.03, 14), band); hb.position.y = 0.13; head.add(hb);
+  // the hat sits tilted back so the face (eyes, cheeks, smile) reads from the game camera
+  const hat = new THREE.Group(); hat.rotation.x = -0.55; hat.position.set(0, 0.03, -0.08); head.add(hat);
+  const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.025, 20), hatMat); brim.position.y = 0.1; brim.castShadow = true; hat.add(brim);
+  const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.12, 14), hatMat); crown.position.y = 0.17; hat.add(crown);
+  const hb = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.03, 14), band); hb.position.y = 0.13; hat.add(hb);
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.008, 4, 10, Math.PI), standard(0x8a3a2a)); smile.position.set(0, -0.06, 0.135); smile.rotation.z = Math.PI; head.add(smile);
   const armL = limb(0.4, 0.045, 0.04, shirt), armR = limb(0.4, 0.045, 0.04, shirt);
   armL.position.set(-0.23, 0.5, 0); armR.position.set(0.23, 0.5, 0); torso.add(armL, armR);
   for (const a of [armL, armR]) { const h = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 6), glove); h.position.y = -0.4; a.add(h); const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.05, 0.06, 8), glove); cuff.position.y = -0.34; a.add(cuff); }

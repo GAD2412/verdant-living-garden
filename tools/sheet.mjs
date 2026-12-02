@@ -10,7 +10,7 @@ const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--u
 const p = await b.newPage({ viewport: { width: 1280, height: 800 } }); const bad = [];
 p.on('pageerror', (e) => bad.push(e.message)); p.on('console', (m) => m.type() === 'error' && bad.push(m.text()));
 await p.goto(`http://localhost:8127/index.html?seed=${seed}`); await p.waitForTimeout(2000);
-await p.evaluate(async ([sheet, seed, day]) => { const G = window.__G; const { newGame } = await import('./js/sim/game.js'); const { playDay } = await import('./js/demo/autoplay.js'); const s = newGame(+seed); while (s.day < +day) playDay(s); G.state = s; G.changed(); G.ui.openSheet(sheet); }, [sheet, seed, day]);
+await p.evaluate(async ([sheet, seed, day]) => { const G = window.__G; const { newGame } = await import('./js/sim/game.js'); const { playDay } = await import('./js/demo/autoplay.js'); const s = newGame(+seed); let last; while (s.day < +day) last = playDay(s); G.state = s; G.changed(); G.ui.openSheet(sheet, sheet === 'day' ? last : undefined); }, [sheet, seed, day]);
 await p.waitForTimeout(1200);
 await p.screenshot({ path: join(root, 'shots-raw', out) });
 console.log(bad.join('|') || 'clean'); await b.close(); sv.kill();
