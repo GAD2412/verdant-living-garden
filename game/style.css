@@ -117,3 +117,24 @@ kbd { font: 700 11px/1 var(--serif); padding: 2px 4px; border-radius: 4px; backg
 .tag.good { background: #e4f0d6; border-color: var(--forest-2); } .tag.bad { background: #f8e2d4; border-color: var(--terra); } .tag.warn { background: #f6ecc4; border-color: var(--gold); }
 table.t { width: 100%; border-collapse: collapse; } table.t td, table.t th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; font-size: 14px; } table.t th { color: var(--ink-soft); font-weight: 400; }
 @media (max-width: 900px) { #objective { display: none; } #menu { top: auto; bottom: 200px; } }
+
+/* journal sheets */
+.sh-body { color: var(--ink); }
+.cal-season { margin-bottom: 8px; } .cal-season h4 { margin: 0 0 3px; font-size: 15px; color: var(--ink-soft); font-weight: 600; letter-spacing: .04em; }
+.cal-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 4px; }
+.cal-cell { position: relative; border: 1px solid var(--line); border-radius: 7px; background: #fbf6e6; padding: 2px 3px; min-height: 52px; font-size: 12px; text-align: center; }
+.cal-cell b { display: block; font-size: 13px; text-align: left; }
+.cal-cell.past { opacity: .55; } .cal-cell.today { outline: 3px solid var(--forest); background: #e4f0d6; } .cal-cell.est { border-style: dashed; }
+.cal-cell .due { position: absolute; right: 3px; top: 3px; width: 9px; height: 9px; border-radius: 50%; background: var(--terra); }
+.cal-cell .fest { position: absolute; right: 2px; top: 0; color: var(--gold); font-size: 14px; }
+.cal-cell .tt { font-size: 11px; color: var(--ink-soft); }
+.herb { display: grid; grid-template-columns: 250px 1fr; gap: 14px; height: 100%; }
+.herb-list { display: grid; gap: 5px; align-content: start; overflow: auto; }
+.herb-list button { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: center; text-align: left; padding: 3px 8px 3px 4px; border: 1px solid var(--line); border-radius: 8px; background: #fbf6e6; }
+.herb-list button.on { border-color: var(--forest); background: #e4f0d6; } .herb-list img { width: 40px; height: 40px; } .herb-list .lock { opacity: .45; filter: grayscale(1); }
+.plate { display: grid; grid-template-columns: 230px 1fr; gap: 16px; } .plate img.big { width: 230px; height: 230px; background: radial-gradient(#fffbea, #efe3c0); border: 1px solid var(--line); border-radius: 10px; }
+.stages { display: flex; gap: 4px; margin-top: 6px; } .stages img { width: 56px; height: 56px; border: 1px solid var(--line); border-radius: 8px; background: #fbf6e6; }
+.fit { display: grid; grid-template-columns: 70px 1fr 40px; gap: 8px; align-items: center; font-size: 14px; }
+.price { font-weight: 700; color: var(--terra); }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: 14px; } .kv dt { color: var(--ink-soft); } .kv dd { margin: 0; }
+.big-title { font-size: 34px; color: var(--forest); margin: 0; } .stars { color: var(--gold); font-size: 34px; letter-spacing: 6px; }
