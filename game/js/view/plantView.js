@@ -10,7 +10,7 @@ import { vegMaterial } from './materials.js';
 import { hash01, clamp } from '../sim/rng.js';
 
 // Colour(r,g,b) is linear: the palette is given as sRGB hex so soil is the warm brown it looks like on screen
-const DRY = new THREE.Color(0x8a5a38), WET = new THREE.Color(0x3b271c), WEEDY = new THREE.Color(0x6b6f36);
+const DRY = new THREE.Color(0x7a4d31), WET = new THREE.Color(0x33221a), WEEDY = new THREE.Color(0x6b6f36);
 const OVER_DRY = new THREE.Color(0xf08a30), OVER_OK = new THREE.Color(0x4fd070), OVER_WET = new THREE.Color(0x2a6ae0);
 // Visual size per species (not tied to the tile footprint: a bush may spill over its bed edge; navigation and picking use tiles)
 const VIS = { tomato: 1.25, strawberry: 1.3, pumpkin: 1.25, sunflower: 1.1, lavender: 1.2, rose: 1.2, carrot: 1.25, radish: 1.25, lettuce: 1.25, cabbage: 1.15, tulip: 1.2, pea: 1.1, fern: 1.2 };

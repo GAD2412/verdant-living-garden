@@ -230,3 +230,14 @@ svg.section .lbl { font: 700 12px var(--serif); fill: #fff; paint-order: stroke;
 #objective { left: 14px; width: 690px; top: 104px; } #orders { top: 160px; } #tip { top: 290px; } #legend { left: 14px; top: 150px; width: 690px; } #section { top: 196px; }
 #objective { top: 118px; } #orders { top: 168px; } #tip { top: 298px; } #legend { top: 164px; }
 .chip b small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-soft); line-height: 1; margin-top: 1px; }
+
+/* tighter left column, and the panels let the garden show through a little */
+#orders { padding: 4px 10px 5px; width: 250px; } #orders h3 { font-size: 11px; margin: 0; } #orders .ob { margin-top: 2px; grid-template-columns: 24px 1fr auto; } #orders .ob img { width: 24px; height: 24px; }
+#tip { top: 274px; padding: 7px 12px 8px; } #tip .small { margin-top: 2px; }
+#strip, #objective, #orders, #tip { background: linear-gradient(180deg, #f8f1dce6, #f4ecd6e6); }
+
+/* irrigation view: the key sits in the right column above the soil section, so it never covers the orders */
+#legend { left: auto; right: 100px; top: 152px; width: 330px; transform: none; display: grid; gap: 3px; padding: 6px 12px; font-size: 12.5px; }
+#section { top: 276px; right: 100px; }
+/* the festival result sits beside the garden without covering the menu buttons */
+#sheet.side { right: 104px; width: min(372px, 34vw); }
