@@ -6,7 +6,7 @@ import { standard } from './materials.js';
 import { clamp, smooth } from '../sim/rng.js';
 
 const skin = standard(0xe8b890), trousers = standard(0x5b6b8c), boot = standard(0x4a3426), band = standard(0xc8483a), apron = standard(0xf3e8cc), glove = standard(0xd8a838), cheek = standard(0xe98d7a), hairM = standard(0x6a3a22);
-const PALETTES = { player: [standard(0x3f9a6a), standard(0xe8c870)], helper: [standard(0xd2693f), standard(0x7aa8d8)] };
+const PALETTES = { player: [standard(0x2b6fe0), standard(0xffd23a)], helper: [standard(0xd2693f), standard(0x7aa8d8)] };
 
 function limb(len, r0, r1, mat) {
   const g = new THREE.Group();
@@ -49,7 +49,7 @@ export function buildGardener(who = 'player') {
   return root;
 }
 
-const wood = standard(0x9a6e42), metal = standard(0xb8bec2, { metalness: 0.4, roughness: 0.4 }), tinC = standard(0x4a90b8, { metalness: 0.3, roughness: 0.5 });
+const wood = standard(0x9a6e42), metal = standard(0xb8bec2, { metalness: 0.4, roughness: 0.4 }), tinC = standard(0xe23a28, { metalness: 0.3, roughness: 0.5 }); // a red can reads against green foliage
 function buildTools(d) {
   const mk = (name, parts) => { const g = new THREE.Group(); g.visible = false; parts(g); d.tool.add(g); d.tools[name] = g; return g; };
   mk('hand', () => {});
@@ -116,10 +116,3 @@ export function animateGardener(g, dt, speed, time) {
 
 export function spoutWorld(g, out) { return g.userData.spout.getWorldPosition(out); }
 
-// A faint silhouette drawn only where plants hide the gardener, so the player can always find and read them.
-export function addSilhouette(g) {
-  const mat = new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.38, depthFunc: THREE.GreaterDepth, depthWrite: false });
-  const meshes = [];
-  g.traverse((o) => { if (o.isMesh) meshes.push(o); });
-  for (const m of meshes) { const ghost = new THREE.Mesh(m.geometry, mat); ghost.renderOrder = 10; m.add(ghost); }
-}

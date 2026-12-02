@@ -13,7 +13,7 @@ import { hash01, clamp } from '../sim/rng.js';
 const DRY = new THREE.Color(0x8a5a38), WET = new THREE.Color(0x3b271c), WEEDY = new THREE.Color(0x6b6f36);
 const OVER_DRY = new THREE.Color(0.9, 0.62, 0.28), OVER_WET = new THREE.Color(0.1, 0.38, 0.85);
 // Visual size per species (not tied to the tile footprint: a bush may spill over its bed edge; navigation and picking use tiles)
-const VIS = { tomato: 1.55, strawberry: 1.8, pumpkin: 1.5, sunflower: 1.3, lavender: 1.5, rose: 1.5, carrot: 1.6, radish: 1.7, lettuce: 1.6, cabbage: 1.45, tulip: 1.5, pea: 1.35, fern: 1.5 };
+const VIS = { tomato: 2.0, strawberry: 2.1, pumpkin: 2.0, sunflower: 1.5, lavender: 1.8, rose: 1.6, carrot: 1.6, radish: 1.7, lettuce: 1.6, cabbage: 1.5, tulip: 1.6, pea: 1.4, fern: 1.5 };
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
 const UP = new THREE.Vector3(0, 1, 0);
 

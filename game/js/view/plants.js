@@ -131,7 +131,7 @@ const BUILDERS = {
         for (let k = 0; k < 5; k++) b.petal(fp, yaw + k * TAU / 5, 0.7 - 0.5 * c.openT, 0.04 * c.openT * c.petalFade + 0.005, 0.014, 0.2, col(0xf7d23a), col(0xffeb7a));
       }
       if (c.fruitT > 0 && f > 0.25 && i % 2 !== 0 || f > 0.5) {
-        const ripe = ramp(c.p, 0.85, 1), r = 0.03 + 0.075 * c.fruitT;
+        const ripe = ramp(c.p, 0.85, 1), r = 0.04 + 0.1 * c.fruitT; // big, clearly red clusters
         const fc = col(0x80b244).lerp(col(0xdc3a2c), ripe);
         const fpos = pt.clone().add(V(Math.cos(yaw) * 0.09, -0.07 - r * 0.5, Math.sin(yaw) * 0.09));
         b.tube([pt, pt.clone().lerp(fpos, 0.7)], 0.005, 0.004, c.c(0x4a7a2e));
@@ -161,7 +161,7 @@ const BUILDERS = {
         b.ball(pos.clone().add(V(0, 0.005, 0)), 0.02, 0.016, 0.02, col(0xf5c42a), col(0xd8a21a), { w: 5, h: 3 });
       }
       if (c.fruitT > 0 && i >= 2) {
-        const r = 0.04 + 0.075 * c.fruitT, ripe = ramp(c.p, 0.8, 1);
+        const r = 0.05 + 0.1 * c.fruitT, ripe = ramp(c.p, 0.8, 1);
         const fc = col(0xcfe0a0).lerp(col(0xe0242f), ripe);
         b.ball(pos.clone().add(V(0, -r * 0.7, 0)), r * 0.85, r * 1.1, r * 0.85, tint(fc, c.wilt), tint(fc.clone().multiplyScalar(0.7), c.wilt), { w: 7, h: 5, bump: 0.05 });
         b.ball(pos.clone().add(V(0, r * 0.1, 0)), r * 0.7, 0.008, r * 0.7, col(0x3a8a3a), col(0x5aaa4a), { w: 5, h: 2 });
@@ -246,7 +246,7 @@ const BUILDERS = {
         b.ball(V(hx, hy, 0), budR, budR * 0.8, budR, col(0x6aa040), col(0x4a8030), { w: 8, h: 5 });
         for (let k = 0; k < 8; k++) b.petal(V(hx, hy, 0), k * TAU / 8, 1.1, budR * 1.4, 0.02, 0.2, col(0x6aa040), col(0x8ac060));
       } else {
-        const R = 0.09 + 0.15 * c.openT;
+        const R = 0.11 + 0.2 * c.openT;
         for (let ring = 0; ring < 2; ring++) for (let k = 0; k < 14; k++) b.leaf(V(hx, hy + 0.01 * ring, 0), k * TAU / 14 + ring * 0.22, 0.0 - faceDown * 0.5 + 0.18 * (1 - c.openT) + 0.2, R * (1.1 - ring * 0.12) + 0.04, 0.05, 0.1 + faceDown * 0.5, c.c(0xf0a818), c.c(0xffd22a), { wave: 0.4, fold: 0.3 });
         b.ball(V(hx, hy + 0.012, 0), R * 0.62, 0.025, R * 0.62, col(0x6a4420), col(0x3a2412), { w: 10, h: 3, bump: 0.06 });
         const seeds = ramp(c.p, 0.9, 1);

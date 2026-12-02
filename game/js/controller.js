@@ -161,7 +161,7 @@ export function createController(G) {
     switch (tool) {
       case 'prepare': audio.dig(); G.parts.dirt(at, 10); break;
       case 'plant': audio.plant(); G.parts.dirt(at, 5); G.parts.sparkle(at, 4); break;
-      case 'water': audio.splash(); G.parts.splash(at, 7); G.ui.floatText(at.clone().setY(at.y + 0.6), `+${Math.round((s.tiles[i].m - before) * 100)}% water`, 'water'); break;
+      case 'water': audio.splash(); G.parts.splash(at, 7); G.ui.floatText(at.clone().setY(at.y + 0.15), `+${Math.round((s.tiles[i].m - before) * 100)}% water`, 'water'); break;
       case 'compost': audio.dig(); G.parts.dirt(at, 8); break;
       case 'weed': case 'pest': audio.snip(); G.parts.dirt(at, 5); break;
       case 'mulch': audio.dig(); break;

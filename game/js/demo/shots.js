@@ -7,9 +7,10 @@ import { newGame } from '../sim/game.js';
 import { xyOf, GATES, idx } from '../sim/layout.js';
 import { SPECIES, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
+import { walkable, inReach } from '../walk.js';
 
 const SCENES = {
-  garden: { day: 30, zoom: 2.2, crop: 'dense', shift: [-1.6, 0.9], tool: 'water', act: 'water' },
+  garden: { day: 30, zoom: 2.2, crop: 'dense', shift: [0.3, 1.2], tool: 'water', act: 'water' },
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
   diary: { day: 33, zoom: 2.4, crop: 'dense', tool: 'hand', sheet: 'diary', bed: ['tomato', 'pumpkin', 'strawberry', 'sunflower'] },
   planner: { day: 20, zoom: 2.4, crop: 'dense', tool: 'hand', overlay: true, gate: 'c' },
@@ -21,11 +22,16 @@ const bestOf = (s, sp) => Object.entries(s.plants).filter(([, p]) => p.sp === sp
 const fullBloom = (s, sp) => Object.values(s.plants).some((p) => p.sp === sp && p.p >= 0.85 && p.health > 0.7 && isBlooming(SPECIES[sp], p.p));
 // the bed with the most colour nearby: distinct species in flower or carrying ripe fruit, then plain plant count
 const showy = (p) => (SPECIES[p.sp].bloom ? isBlooming(SPECIES[p.sp], p.p) : p.p >= 0.75) && p.health > 0.5 && p.sp !== 'fern';
-function densest(s) {
-  const at = Object.keys(s.plants).map((i) => [i, ...xyOf(+i)]);
+function densest(s, southOpen = false) {
+  const all = Object.keys(s.plants).map((i) => [i, ...xyOf(+i)]);
+  const at = all;
+  // a low crop (strawberry, lettuce...) with open path on its far side: the gardener stands there facing the camera, visible over it
+  const LOW = new Set(['strawberry', 'lettuce', 'carrot', 'radish', 'cabbage', 'tulip', 'fern']);
+  const clear = (x, y) => [-1, 0, 1].every((dx) => [0, 1].every((dy) => { const p = s.plants[idx(x + dx, y + dy)]; return !p || LOW.has(p.sp); })); // nothing tall between the camera and the gardener
+  const cand = southOpen ? all.filter(([i, x, y]) => LOW.has(s.plants[i].sp) && walkable(idx(x, y - 1)) && inReach(idx(x, y - 1), idx(x, y)) && clear(x, y)) : all;
   const near = ([, x, y]) => at.filter(([, a, b]) => Math.abs(a - x) <= 3 && Math.abs(b - y) <= 3).map((q) => s.plants[q[0]]);
   const score = (q) => { const n = near(q); return new Set(n.filter(showy).map((p) => p.sp)).size * 4 + n.length * 0.3; };
-  return at.map((q) => [q[0], score(q)]).sort((a, b) => b[1] - a[1])[0]?.[0];
+  return cand.map((q) => [q[0], score(q)]).sort((a, b) => b[1] - a[1])[0]?.[0];
 }
 
 export function installShots(G, { derive, sheets, hud, control }) {
@@ -38,9 +44,14 @@ export function installShots(G, { derive, sheets, hud, control }) {
   G.state = s;
   derive();
 
-  const target = scene.crop === 'dense' ? densest(s) : scene.crop ? bestOf(s, scene.crop) : null;
+  const target = scene.crop === 'dense' ? densest(s, !!scene.act) : scene.crop ? bestOf(s, scene.crop) : null;
   if (scene.at) { G.gp.x = scene.at[0] - 0.5; G.gp.z = scene.at[1] - 2.2; G.stage.follow.set(scene.at[0], 0, scene.at[1]); }
-  if (target != null) { const [x, y] = xyOf(+target); const side = scene.act ? 1.2 : 1.5; G.gp.x = x + side; G.gp.z = y + (scene.act ? 0.5 : -0.4); G.stage.follow.set(G.gp.x, 3, G.gp.z); }
+  if (target != null) {
+    const [x, y] = xyOf(+target);
+    // a watering gardener stands on the far (north) side of a low bed, facing the camera: the nearest walkable tile there
+    const front = scene.act ? [[0, -1], [1, -1], [-1, -1], [1, 0], [-1, 0], [0, 1]].map(([dx, dy]) => [x + dx, y + dy]).find(([a, b]) => walkable(idx(a, b)) && inReach(idx(a, b), +target)) : null;
+    G.gp.x = (front ? front[0] : x + 1.5) + 0.5; G.gp.z = (front ? front[1] : y - 0.4) + 0.5; G.stage.follow.set(G.gp.x, 3, G.gp.z);
+  }
   if (scene.shift) G.camShift = scene.shift;
   G.tool = scene.tool; setTool(G.gardener, scene.tool);
   if (scene.overlay) G.ui.toggleOverlay();

@@ -52,8 +52,8 @@ export function buildFestival(scene, parts) {
     grown.slice(0, 8).forEach(([id, n], c) => {
       const x = 23.5 + (c % 4) * 1.0 + (c % 4 > 1 ? 0.25 : 0), z = 19.55 + Math.floor(c / 4) * 0.45, hex = BAND[id] ?? '#7ab648';
       dyn.add(mesh(new THREE.BoxGeometry(0.42, 0.14, 0.34), wood, x, 0.57, z));
-      const heap = Math.min(10, 2 + Math.round(n / 4));
-      for (let b = 0; b < heap; b++) { const a = b * 2.4, r = 0.09 * Math.sqrt(b % 4 + 1) * 0.8; dyn.add(mesh(new THREE.SphereGeometry(id === 'pumpkin' || id === 'cabbage' ? 0.1 : 0.065, 8, 6), colored(hex), x + Math.cos(a) * r, 0.7 + (b > 5 ? 0.07 : 0.0), z + Math.sin(a) * r * 0.8)); }
+      const heap = Math.min(12, 3 + Math.round(n / 4));
+      for (let b = 0; b < heap; b++) { const a = b * 2.4, r = 0.09 * Math.sqrt(b % 4 + 1) * 0.8; dyn.add(mesh(new THREE.SphereGeometry(id === 'pumpkin' || id === 'cabbage' ? 0.15 : 0.1, 8, 6), colored(hex), x + Math.cos(a) * r, 0.7 + (b > 5 ? 0.07 : 0.0), z + Math.sin(a) * r * 0.8)); }
     });
     // flower tubs in front of the stalls: one per species that bloomed
     Object.keys(state.stats.bloomed).slice(0, 7).forEach((id, c) => {
