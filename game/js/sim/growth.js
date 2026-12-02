@@ -1,0 +1,88 @@
+// Daily plant physiology. A plant's health is the minimum of how well each condition fits its species;
+// growth speed is health times the temperature fit; the reason for any shortfall is recorded so the herbarium can explain it.
+
+import { SPECIES, fit4, isBlooming } from './species.js';
+import { tileTemp, tileNight } from './microclimate.js';
+import { clamp } from './rng.js';
+
+export function conditions(state, micro, weather, i) {
+  const pl = state.plants[i];
+  const sp = SPECIES[pl.sp];
+  const t = state.tiles[i];
+  const m = micro[i];
+  const seasonLight = weather.sun;
+  const light = clamp(m.light * (0.35 + 0.65 * seasonLight) * (state.tiles[i].net ? 0.94 : 1), 0, 1.1);
+  const temp = tileTemp(micro, i, weather);
+  const fits = {
+    water: fit4(t.m, sp.moist),
+    light: fit4(light, sp.light),
+    heat: fit4(temp, sp.temp),
+    soil: clamp(0.35 + t.n * 1.3, 0, 1),
+  };
+  return { temp, light, moisture: t.m, nutrients: t.n, fits, weedPenalty: t.weeds * 0.25 };
+}
+
+export const CAUSE_TEXT = {
+  water: (c, sp) => (c.moisture < sp.moist[1] ? 'too dry' : 'waterlogged'),
+  light: (c, sp) => (c.light < sp.light[1] ? 'too shaded' : 'too much sun'),
+  heat: (c, sp) => (c.temp < sp.temp[1] ? 'too cold' : 'too hot'),
+  soil: () => 'poor soil nutrients',
+};
+
+// Advances one plant by one day. Returns what happened so the caller can play feedback and the log.
+export function growPlant(state, micro, weather, i) {
+  const pl = state.plants[i];
+  const sp = SPECIES[pl.sp];
+  const t = state.tiles[i];
+  const c = conditions(state, micro, weather, i);
+  let worst = 'water', worstV = c.fits.water;
+  for (const k of ['light', 'heat', 'soil']) if (c.fits[k] < worstV) { worst = k; worstV = c.fits[k]; }
+  const night = tileNight(micro, i, weather);
+  const frostHit = night < sp.temp[0] + 1 && !micro[i].safe && !(t.cover);
+  const waterlog = t.m > sp.moist[3];
+  let health = clamp(worstV - c.weedPenalty - pl.pests * 0.35, 0, 1);
+  const events = [];
+  if (frostHit) { health *= 0.4; pl.damage += 0.18; events.push('frost'); }
+  if (waterlog) { pl.rot += 0.12 * (t.m - sp.moist[3] + 0.2) * 5; events.push('waterlog'); }
+  else pl.rot = Math.max(0, pl.rot - 0.05);
+  if (pl.rot > 0.5) health *= 0.6;
+  // Stress accumulates when health stays low and recovers when conditions are good.
+  if (health < 0.35) pl.damage += 0.1 * (0.35 - health) / 0.35 + 0.02; else pl.damage = Math.max(0, pl.damage - 0.03);
+  pl.health = health;
+  pl.cause = health < 0.8 ? (frostHit ? 'frost' : pl.pests > 0.3 ? 'pests' : pl.rot > 0.3 ? 'rot' : c.weedPenalty > 0.12 && worstV > 0.8 ? 'weeds' : worst) : null;
+  pl.cond = c;
+  const speed = health * fit4(c.temp, sp.temp) ** 0.5 * (1 + (pl.boost ?? 0));
+  const ripe = pl.p >= 1;
+  if (!ripe) {
+    pl.p = clamp(pl.p + (speed / sp.grow) * (pl.age === 0 ? 0.5 : 1), 0, 1);
+    pl.growth = speed;
+    t.n = clamp(t.n - sp.feed * Math.min(1, speed * 1.3), 0, 1);
+  } else pl.over = (pl.over ?? 0) + 1; // ripe produce left on the plant slowly spoils
+  pl.age += 1;
+  pl.boost = 0;
+  t.m = clamp(t.m - dailyLoss(state, weather, micro[i], t) - sp.thirst * (ripe ? 0.4 : 1), 0, 1.2);
+  if (pl.damage >= 1) { events.push('died'); return { died: true, events }; }
+  if (pl.over > 4 && sp.kind !== 'flower' && sp.kind !== 'tree') { events.push('rotted'); return { died: true, events, rotted: true }; }
+  return { events };
+}
+
+// Evaporation: warmer, sunnier, windier and bare soils lose more; mulch and shade save water; rain tops up.
+export function dailyLoss(state, weather, micro, t) {
+  const heat = clamp((weather.temp - 8) / 22, 0.1, 1.4);
+  const base = 0.045 + 0.09 * heat * weather.sun + 0.03 * weather.wind;
+  const shade = 1 - 0.4 * micro.shade;
+  const mulch = t.mulch > 0 ? 0.45 : 1;
+  return base * shade * mulch;
+}
+
+export function rainfall(state, weather, micro) {
+  if (weather.rain <= 0) return;
+  for (const [k, t] of Object.entries(state.tiles)) {
+    if (!t || !t.prep) continue;
+    if (micro[k]?.greenhouse) continue;
+    t.m = clamp(t.m + weather.rain * 0.45, 0, 1.2);
+  }
+  state.reservoir.level = Math.min(state.reservoir.cap, state.reservoir.level + weather.rain * 14);
+}
+
+export { isBlooming };

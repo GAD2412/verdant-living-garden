@@ -1,0 +1,134 @@
+// The daily tick and the campaign. advanceDay is the only place time moves; everything it does is deterministic in
+// (state, seed), so forecast() can clone the state and run it ahead to predict real outcomes.
+
+import { SPECIES } from './species.js';
+import { weatherOf, seasonOf, SEASON_DAYS, YEAR_DAYS, reservoirRecharge, SEASONS } from './weather.js';
+import { computeMicro } from './microclimate.js';
+import { applyIrrigation } from './irrigation.js';
+import { growPlant, rainfall } from './growth.js';
+import { dailyEcology, accruePollination } from './ecology.js';
+import { offerOrders, expireOrders, openOrders } from './orders.js';
+import { ENERGY_MAX, say } from './garden.js';
+import { clamp, hash01 } from './rng.js';
+import { PLOT_TILES } from './layout.js';
+
+export const FESTIVAL_DAY = YEAR_DAYS; // the Grand Bloom Festival closes the fourth season
+
+export const UPGRADES = {
+  pump: { name: 'Sluice pump', cost: 80, text: 'The reservoir pushes 50% more water through the trunk each day.' },
+  hive: { name: 'Bee hive', cost: 60, text: 'More pollinators: fruit set rises on every pollination-dependent crop.' },
+  heater: { name: 'Greenhouse stove', cost: 100, text: 'The greenhouse stays 3 degrees warmer, so winter crops survive.' },
+  can: { name: 'Large can', cost: 40, text: 'Carry 20 water instead of 12.' },
+};
+
+export function buyUpgrade(state, id) {
+  const u = UPGRADES[id];
+  if (!u || state.upgrades[id]) return { ok: false, reason: 'unavailable' };
+  if (state.money < u.cost) return { ok: false, reason: 'not enough coins' };
+  state.money -= u.cost; state.upgrades[id] = true;
+  if (id === 'can') { state.can.cap = 20; state.can.water = 20; }
+  return { ok: true };
+}
+
+// Runs one night. Returns a report the UI uses for the daily results panel.
+export function advanceDay(state) {
+  const today = state.day;
+  const wToday = weatherOf(state.seed, today);
+  const report = { day: today, weather: wToday, grown: [], died: [], harvestable: [], ripened: [], pests: [], events: [], water: 0, startMoney: state.money };
+  const micro = computeMicro(state);
+  const before = Object.fromEntries(Object.entries(state.plants).map(([k, p]) => [k, SPECIES[p.sp].bloom && p.p]));
+  const irr = applyIrrigation(state);
+  report.water = irr.drawn;
+  rainfall(state, wToday, micro);
+  const eco = dailyEcology(state, wToday);
+  accruePollination(state, wToday, eco.bees);
+  report.bees = eco.bees;
+  for (const e of eco.events) report.pests.push(e);
+  for (const k of Object.keys(state.plants)) {
+    const i = Number(k);
+    const pl = state.plants[i];
+    const wasRipe = pl.p >= 1;
+    const r = growPlant(state, micro, wToday, i);
+    if (r.died) {
+      report.died.push({ tile: i, sp: pl.sp, cause: pl.cause ?? (r.rotted ? 'overripe' : 'stress') });
+      state.stats.died += 1;
+      delete state.plants[i];
+      continue;
+    }
+    for (const e of r.events) report.events.push({ tile: i, sp: pl.sp, kind: e });
+    if (!wasRipe && pl.p >= 1) report.ripened.push({ tile: i, sp: pl.sp });
+    if (before[k] != null && SPECIES[pl.sp].bloom && pl.p >= SPECIES[pl.sp].bloom[0] && before[k] < SPECIES[pl.sp].bloom[0]) {
+      state.stats.bloomed[pl.sp] = (state.stats.bloomed[pl.sp] ?? 0) + 1;
+    }
+  }
+  // Weeds creep back; mulch smothers them and slowly breaks down.
+  for (const i of PLOT_TILES) {
+    const t = state.tiles[i];
+    if (!t || !t.prep) continue;
+    t.weeds = clamp(t.weeds + (t.mulch > 0 ? 0.01 : 0.07) * (0.6 + hash01(state.seed, today, i)), 0, 1);
+    if (t.mulch > 0) t.mulch = Math.max(0, t.mulch - 0.12);
+    if (state.plants[i]) t.n = clamp(t.n + 0.012, 0, 1); // slow soil biology refills nutrients
+    if (!state.plants[i]) t.n = clamp(t.n + 0.02, 0, 1);
+  }
+  // Water: the reservoir recharges from the spring catchment; unspent gate flow was already drawn.
+  state.reservoir.level = clamp(state.reservoir.level + reservoirRecharge(seasonOf(today)), 0, state.reservoir.cap);
+  state.energy = ENERGY_MAX;
+  state.can.water = state.can.cap;
+  expireOrders(state);
+  state.day += 1;
+  offerOrders(state);
+  const w2 = weatherOf(state.seed, state.day);
+  report.tomorrow = w2;
+  report.newSeason = seasonOf(state.day) !== seasonOf(today) ? SEASONS[seasonOf(state.day)] : null;
+  report.moneyDelta = state.money - report.startMoney;
+  for (const [k, p] of Object.entries(state.plants)) if (p.p >= 1) report.harvestable.push({ tile: Number(k), sp: p.sp });
+  if (state.day > FESTIVAL_DAY && state.status === 'playing') finishCampaign(state);
+  return report;
+}
+
+// Grand Bloom Festival: judged on real achievements. Each category is 0..1 and the stars come from the weighted sum.
+export function festivalScore(state) {
+  const species = Object.keys(state.stats.grown).length;
+  const blooms = Object.keys(state.stats.bloomed).length;
+  const orders = state.orders.filter((o) => o.done).length;
+  const totalOrders = Math.max(1, state.orders.length);
+  const live = Object.values(state.plants);
+  const bloomingNow = live.filter((p) => SPECIES[p.sp].bloom && p.p >= SPECIES[p.sp].bloom[0]).length;
+  const cats = [
+    { id: 'diversity', label: 'Biodiversity', value: clamp(species / 12, 0, 1), text: `${species} species harvested` },
+    { id: 'bloom', label: 'Bloom', value: clamp((blooms / 7 + bloomingNow / 18) / 2 + 0.1 * (blooms >= 5), 0, 1), text: `${blooms} species bloomed, ${bloomingNow} in flower now` },
+    { id: 'orders', label: 'Orders', value: orders / totalOrders, text: `${orders} of ${totalOrders} orders delivered` },
+    { id: 'health', label: 'Garden health', value: live.length ? live.reduce((s, p) => s + p.health, 0) / live.length : 0, text: `${live.length} plants alive, ${state.stats.died} lost` },
+    { id: 'rep', label: 'Reputation', value: clamp(state.rep / 40, 0, 1), text: `${state.rep} reputation` },
+  ];
+  const score = cats.reduce((s, c) => s + c.value, 0) / cats.length;
+  const stars = score > 0.78 ? 3 : score > 0.55 ? 2 : score > 0.3 ? 1 : 0;
+  return { cats, score, stars, title: stars === 3 ? 'Botanical Sanctuary' : stars === 2 ? 'Flourishing Garden' : stars === 1 ? 'Recovering Garden' : 'Overgrown Plot' };
+}
+
+export function finishCampaign(state) {
+  state.status = 'won';
+  state.festival = festivalScore(state);
+  say(state, 'festival', `The Grand Bloom Festival opens: ${state.festival.title}, ${state.festival.stars} stars.`);
+}
+
+export function continueGarden(state) {
+  state.status = 'free';
+}
+
+// Cloned fast-forward: predicts what will ripen and which orders will be made. Estimates only (a player may change plans).
+export function forecast(state, days) {
+  const sim = JSON.parse(JSON.stringify(state));
+  const ripe = {};
+  const reports = [];
+  for (let d = 0; d < days; d++) {
+    if (sim.status !== 'playing' && sim.status !== 'free') break;
+    const r = advanceDay(sim);
+    reports.push(r);
+    for (const x of r.ripened) if (ripe[x.tile] == null) ripe[x.tile] = { sp: x.sp, inDays: d + 1 };
+  }
+  return { ripe, reports, final: sim };
+}
+
+export const seasonName = (day) => SEASONS[seasonOf(day)];
+export { openOrders };

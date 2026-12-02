@@ -17,5 +17,5 @@ Offline: no network request, three.js is vendored as a minified file.
 
 ## Test
 
-    node --test tests/
+    node --test tests/*.test.mjs
     mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
