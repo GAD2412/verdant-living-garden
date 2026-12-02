@@ -79,7 +79,7 @@ export function buildWorld(scene) {
   for (let i = 0; i < W * H; i++) {
     const k = KIND[i]; if (k !== '=' && k !== '^' && k !== 'F' && k !== 'M') continue;
     const [x, y] = xyOf(i), h = heightOf(y) + 0.012;
-    const t = 0.82 + 0.16 * rnd(), c = new THREE.Color(k === 'F' ? 0xb0884f : 0xd6b982).multiplyScalar(t);
+    const t = 0.82 + 0.16 * rnd(), c = new THREE.Color(k === 'F' ? 0xa07040 : 0xd6aa78).multiplyScalar(t); // warm terracotta-sand paths
     quad(pathB, x + 0.02, h, y + 0.02, c);
     const j = pathB.n; // inset the quad to leave soft grass seams: shrink by adjusting the last four vertices
     for (let v = 1; v <= 4; v++) { const o = (j - v) * 3; pathB.pos[o] += (pathB.pos[o] % 1 > 0.5 ? -0.04 : 0); pathB.pos[o + 2] += (pathB.pos[o + 2] % 1 > 0.5 ? -0.04 : 0); }
@@ -97,7 +97,7 @@ export function buildWorld(scene) {
     soil.setColorAt(n, cc.set(0x6f4a30));
   });
   world.soil = soil; world.bedIndex = bedIndex;
-  const frame = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.16, 0.05), standard(0xa07a4e), PLOT_TILES.length * 4);
+  const frame = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 0.16, 0.05), standard(0x8c5e38), PLOT_TILES.length * 4);
   frame.castShadow = true; frame.receiveShadow = true;
   PLOT_TILES.forEach((tile, n) => {
     const [x, y] = xyOf(tile), h = heightOf(y) + 0.08;

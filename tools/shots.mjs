@@ -26,7 +26,8 @@ try {
     await page.goto(`http://localhost:${port}/index.html${query}`);
     await page.waitForFunction(() => window.__shotReady === true, null, { timeout: 60000 });
     const file = join(outDir, name);
-    await page.screenshot({ path: file, type: 'jpeg', quality: 86 });
+    // the bounty caps a screenshot at 256 KiB: lower the JPEG quality until it fits
+    for (let q = 88; q >= 60; q -= 4) { await page.screenshot({ path: file, type: 'jpeg', quality: q }); if (statSync(file).size <= 250 * 1024) break; }
     console.log(name, Math.round(statSync(file).size / 1024) + ' KiB', problems.length ? problems.join(' | ') : 'clean');
     await page.close();
   }

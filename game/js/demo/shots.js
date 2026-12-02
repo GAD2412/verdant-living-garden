@@ -9,7 +9,7 @@ import { SPECIES, isBlooming } from '../sim/species.js';
 import { setTool } from '../view/gardener.js';
 
 const SCENES = {
-  garden: { day: 30, zoom: 3.2, crop: 'dense', shift: [-1.6, 0.9], tool: 'water', act: 'water' },
+  garden: { day: 30, zoom: 2.2, crop: 'dense', shift: [-1.6, 0.9], tool: 'water', act: 'water' },
   bloom: { day: 30, zoom: 3.4, crop: 'dense', tool: 'harvest' },
   diary: { day: 33, zoom: 2.4, crop: 'dense', tool: 'hand', sheet: 'diary', bed: ['tomato', 'pumpkin', 'strawberry', 'sunflower'] },
   planner: { day: 20, zoom: 2.4, crop: 'dense', tool: 'hand', overlay: true, gate: 'c' },

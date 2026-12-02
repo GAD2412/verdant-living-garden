@@ -11,6 +11,8 @@ import { hash01, clamp } from '../sim/rng.js';
 // Colour(r,g,b) is linear: the palette is given as sRGB hex so soil is the warm brown it looks like on screen
 const DRY = new THREE.Color(0x8a5a38), WET = new THREE.Color(0x3b271c), WEEDY = new THREE.Color(0x6b6f36);
 const OVER_DRY = new THREE.Color(0.9, 0.62, 0.28), OVER_WET = new THREE.Color(0.1, 0.38, 0.85);
+// Visual size per species (not tied to the tile footprint: a bush may spill over its bed edge; navigation and picking use tiles)
+const VIS = { tomato: 1.55, strawberry: 1.8, pumpkin: 1.5, sunflower: 1.3, lavender: 1.5, rose: 1.5, carrot: 1.6, radish: 1.7, lettuce: 1.6, cabbage: 1.45, tulip: 1.5, pea: 1.35, fern: 1.5 };
 const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -52,7 +54,7 @@ export function buildPlantView(world) {
       e.mesh.position.set(x + 0.5, y0, y + 0.5);
       e.mesh.rotation.y = hash01(i, 3) * 6.28;
       const born = clamp((time - e.born) * 2.2, 0, 1);
-      e.mesh.scale.setScalar(1.3 * jitter * pop * (0.4 + 0.6 * born) * (1 + flash * 0.1));
+      e.mesh.scale.setScalar((VIS[pl.sp] ?? 1.3) * jitter * pop * (0.4 + 0.6 * born) * (1 + flash * 0.1));
       if (flash > 0) view.flash.set(i, Math.max(0, flash - dt * 3));
     }
     for (const [i, e] of meshes) if (!seen.has(i)) { group.remove(e.mesh); meshes.delete(i); }

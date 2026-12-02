@@ -60,7 +60,8 @@ function buildTools(d) {
     const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 5, 10, Math.PI), tinC); handle.position.set(0, 0.07, -0.02); handle.rotation.set(0, Math.PI / 2, 0); g.add(handle);
     d.spout.position.set(0, 0.17, 0.46); g.add(d.spout);
   });
-  mk('trowel', (g) => { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.13, 6), wood); h.rotation.x = Math.PI / 2; g.add(h); const b = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.2, 4), metal); b.rotation.x = Math.PI / 2; b.position.z = 0.16; g.add(b); });
+  // a spade: long ash handle, T grip, steel blade
+  mk('trowel', (g) => { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.55, 6), wood); h.rotation.x = Math.PI / 2; h.position.z = 0.15; g.add(h); const grip = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.025, 0.025), wood); grip.position.z = -0.12; g.add(grip); const bl = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.01, 0.2), metal); bl.position.z = 0.5; bl.rotation.x = 0.35; bl.castShadow = true; g.add(bl); });
   mk('seeds', (g) => { const bag = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 0.05), standard(0xe8d5a8)); bag.position.z = 0.06; g.add(bag); const lab = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.055), standard(0x4f8f3a)); lab.position.z = 0.06; g.add(lab); });
   mk('compost', (g) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, 0.15, 8), standard(0x5a3f2a)); b.position.z = 0.1; g.add(b); });
   mk('shears', (g) => { for (const s of [-1, 1]) { const bl = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.005, 0.2), metal); bl.position.set(s * 0.012, 0, 0.18); bl.rotation.y = s * 0.06; g.add(bl); const hd = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, 0.1), standard(0xc8483a)); hd.position.set(s * 0.03, 0, 0.0); g.add(hd); } });
@@ -97,8 +98,16 @@ export function animateGardener(g, dt, speed, time) {
     d.clipT += dt; const f = clamp(d.clipT / d.clipDur, 0, 1), arc = Math.sin(f * Math.PI);
     switch (d.clip) {
       case 'water': d.torso.rotation.x = 0.35 * arc; d.armR.rotation.x = -1.35 * smooth(clamp(f * 3, 0, 1)); d.tool.rotation.x = 0.25 + 0.9 * smooth(clamp((f - 0.15) * 3, 0, 1)) * (f < 0.85 ? 1 : 1 - (f - 0.85) / 0.15); g.userData.pouring = f > 0.2 && f < 0.85 ? 1 : 0; break;
-      case 'plant': case 'prepare': case 'compost': case 'weed': case 'mulch': case 'net': case 'pest': case 'spray': d.torso.rotation.x = 0.55 * arc; d.armR.rotation.x = -0.6 - 0.9 * arc + Math.sin(f * Math.PI * 4) * 0.2 * (d.clip === 'prepare' ? 1 : 0.4); d.armL.rotation.x = -0.5 * arc; break;
-      case 'harvest': d.torso.rotation.x = 0.5 * arc; d.armR.rotation.x = -0.9 - 0.8 * arc; d.armL.rotation.x = -0.9 * arc + (f > 0.5 ? -0.5 * (f - 0.5) : 0); break;
+      // dig: two hard strikes with the spade, the body driving down on each
+      case 'prepare': { const hit = Math.abs(Math.sin(f * Math.PI * 2)); d.torso.rotation.x = 0.25 + 0.35 * hit; d.armR.rotation.x = -2.1 + 1.6 * hit; d.armL.rotation.x = -1.8 + 1.4 * hit; d.hips.position.y -= 0.05 * hit; d.tool.rotation.x = 0.9 * hit; break; }
+      // sow: crouch low, one hand opens above the soil and lets the seed fall
+      case 'plant': { const k = smooth(clamp(f * 3, 0, 1)) * (f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1); d.hips.position.y -= 0.16 * k; d.legL.rotation.x = d.legR.rotation.x = -0.9 * k; d.torso.rotation.x = 0.7 * k; d.armR.rotation.x = -1.3 * k + Math.sin(f * 30) * 0.12 * k; d.armL.rotation.x = -0.9 * k; break; }
+      // weed: stoop, grab, then a sharp upward pull with the whole body
+      case 'weed': { const pull = f > 0.45 ? smooth(clamp((f - 0.45) * 5, 0, 1)) : 0, k = Math.sin(clamp(f, 0, 1) * Math.PI); d.torso.rotation.x = 0.75 * k - 0.35 * pull; d.armR.rotation.x = -1.5 + 1.1 * pull; d.armL.rotation.x = -1.2 + 0.9 * pull; d.hips.position.y -= 0.1 * k; break; }
+      // harvest: reach for the fruit, snip, and bring it to the basket at the hip
+      case 'harvest': { const reach = smooth(clamp(f * 2.4, 0, 1)), back = f > 0.55 ? smooth(clamp((f - 0.55) * 3, 0, 1)) : 0; d.torso.rotation.x = 0.45 * arc; d.armR.rotation.x = -1.6 * reach * (1 - back) - 0.2 * back; d.armL.rotation.x = -0.4 - 0.8 * reach * (1 - back); d.armR.rotation.z = -0.25 * reach; break; }
+      // compost, mulch, net, pest, spray: a sweeping scatter
+      case 'compost': case 'mulch': case 'net': case 'pest': case 'spray': d.torso.rotation.x = 0.45 * arc; d.armR.rotation.x = -1.1 - 0.5 * arc; d.armR.rotation.z = -0.35 * Math.sin(f * Math.PI * 3); d.armL.rotation.x = -0.5 * arc; break;
       case 'cheer': d.armL.rotation.x = d.armR.rotation.x = -2.6 + Math.sin(f * 24) * 0.25; break;
     }
     if (f >= 1) d.clip = null;
@@ -106,3 +115,11 @@ export function animateGardener(g, dt, speed, time) {
 }
 
 export function spoutWorld(g, out) { return g.userData.spout.getWorldPosition(out); }
+
+// A faint silhouette drawn only where plants hide the gardener, so the player can always find and read them.
+export function addSilhouette(g) {
+  const mat = new THREE.MeshBasicMaterial({ color: 0xfff2c0, transparent: true, opacity: 0.38, depthFunc: THREE.GreaterDepth, depthWrite: false });
+  const meshes = [];
+  g.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  for (const m of meshes) { const ghost = new THREE.Mesh(m.geometry, mat); ghost.renderOrder = 10; m.add(ghost); }
+}
