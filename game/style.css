@@ -76,7 +76,7 @@ kbd { font: 700 11px/1 var(--serif); padding: 2px 4px; border-radius: 4px; backg
 #tools button:hover { background: var(--paper-2); }
 #tools button.on { background: var(--forest); color: #fff; border-color: #234a2f; box-shadow: 0 2px 6px #0003; } #tools button.on span { color: #fff; } #tools button.on kbd { background: #fff3; color: #fff; border-color: #fff4; }
 #seeds, #basket { padding: 4px 10px 6px; background: linear-gradient(180deg, #f8f1dc, var(--paper)); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); min-height: 66px; }
-#dock { grid-template-columns: 1.25fr 1fr; } #tools { grid-column: 1 / -1; }
+#dock { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } #tools { grid-column: 1 / -1; }
 #dock h3 { margin: 0 0 2px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); display: flex; gap: 8px; align-items: center; }
 #dock em { color: var(--ink-soft); font-size: 14px; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -145,7 +145,7 @@ table.t { width: 100%; border-collapse: collapse; } table.t td, table.t th { pad
 #sheet.side .grid.g2 { grid-template-columns: 1fr; } #sheet.side .big-title { font-size: 28px; } #sheet.side .stars { font-size: 28px; }
 #sheet.side .fit { grid-template-columns: 110px 1fr 40px !important; } #sheet.side .small.muted { margin-left: 118px !important; }
 /* compact dock: one row of chips each, so the garden stays visible */
-.chips { flex-wrap: nowrap; overflow: hidden; }
+.chips { flex-wrap: wrap; height: 40px; overflow: hidden; } /* chips that do not fit drop to a hidden second row instead of being cut in half */
 #seeds, #basket { min-height: 0; padding: 3px 8px 4px; } #dock { gap: 4px; bottom: 8px; }
 #tools { padding: 4px; } #tools button { padding: 2px 2px 1px; } #tools button span { font-size: 12px; }
 
